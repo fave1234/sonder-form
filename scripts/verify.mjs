@@ -1,0 +1,230 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { after, before, describe, it } from 'node:test';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createServer } from 'vite';
+
+const ROOT = process.cwd();
+
+function walk(dir, ext) {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walk(full, ext));
+    else if (ext.some((e) => entry.name.endsWith(e))) out.push(full);
+  }
+  return out;
+}
+
+function contrastRatio(a, b) {
+  const lum = (hex) => {
+    const [r, g, bl] = [1, 3, 5]
+      .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const l1 = Math.max(lum(a), lum(b));
+  const l2 = Math.min(lum(a), lum(b));
+  return (l1 + 0.05) / (l2 + 0.05);
+}
+
+let vite;
+
+before(async () => {
+  vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
+});
+
+after(async () => {
+  await vite?.close();
+});
+
+describe('cart store helpers', () => {
+  it('adds, merges, separates finishes, updates, removes, and computes shipping', async () => {
+    const store = await vite.ssrLoadModule('/src/lib/store.ts');
+    let bag = [];
+    bag = store.addToCart(bag, 'magsafe-dock', 'walnut');
+    assert.equal(bag.length, 1);
+    assert.equal(store.cartTotals(bag).subtotal, 90);
+    assert.equal(store.cartTotals(bag).remainingForFree, 60);
+    assert.equal(store.cartTotals(bag).shipping, 15);
+
+    bag = store.addToCart(bag, 'magsafe-dock', 'walnut');
+    assert.equal(bag.length, 1);
+    assert.equal(bag[0].quantity, 2);
+    assert.equal(store.cartTotals(bag).freeShipping, true);
+    assert.equal(store.cartTotals(bag).shipping, 0);
+
+    bag = store.addToCart(bag, 'magsafe-dock', 'oak');
+    assert.equal(bag.length, 2);
+
+    bag = store.stepCartQty(bag, store.cartKey('magsafe-dock', 'oak'), -1);
+    assert.equal(bag.length, 1);
+
+    bag = store.removeFromCart(bag, store.cartKey('magsafe-dock', 'walnut'));
+    assert.equal(bag.length, 0);
+    assert.equal(store.cartTotals(bag).shipping, 0);
+
+    assert.equal(store.formatPrice(280), '$280');
+    assert.equal(store.isValidEmail('studio@sonderform.com'), true);
+    assert.equal(store.isValidEmail('not-an-email'), false);
+  });
+});
+
+describe('catalog & assets', () => {
+  it('has unique product IDs, dedicated images for every finish, valid pins, and no unused images', async () => {
+    const { PRODUCTS, SYSTEM_PINS, STORIES, FILM_FRAMES, productImage } =
+      await vite.ssrLoadModule('/src/data/catalog.ts');
+
+    const ids = new Set(PRODUCTS.map((p) => p.id));
+    assert.equal(ids.size, PRODUCTS.length);
+
+    const referenced = new Set([
+      '/images/hero-dark-desk.jpg',
+      '/images/ecosystem-desk.jpg',
+      '/images/craftsmanship-detail.jpg',
+      ...STORIES.map((s) => s.image),
+      ...FILM_FRAMES.map((f) => f.image),
+    ]);
+
+    for (const p of PRODUCTS) {
+      assert.ok(p.finishes.length > 0, `${p.id} must have >= 1 finish`);
+      for (const f of p.finishes) {
+        assert.ok(p.images[f], `missing image for ${p.id}/${f}`);
+        const src = productImage(p, f);
+        referenced.add(src);
+        assert.ok(fs.existsSync(path.join(ROOT, 'public', src)), `missing public${src}`);
+        assert.ok(fs.existsSync(path.join(ROOT, 'dist', src)), `missing dist${src}`);
+      }
+    }
+
+    for (const pin of SYSTEM_PINS) {
+      assert.ok(pin.x > 0 && pin.x < 100 && pin.y > 0 && pin.y < 100, `pin out of bounds: ${pin.id}`);
+    }
+
+    for (const file of fs.readdirSync(path.join(ROOT, 'public/images'))) {
+      assert.ok(referenced.has(`/images/${file}`), `unused image public/images/${file}`);
+    }
+  });
+});
+
+describe('design tokens & source hygiene', () => {
+  it('keeps raw hex literals and rounded corners out of TS/TSX', () => {
+    for (const file of walk(path.join(ROOT, 'src'), ['.ts', '.tsx'])) {
+      const code = fs.readFileSync(file, 'utf8');
+      assert.doesNotMatch(code, /#[0-9a-fA-F]{3,8}\b/, `raw hex in ${file}`);
+      assert.doesNotMatch(code, /\brounded-/, `rounded-* class in ${file}`);
+    }
+  });
+
+  it('compiles all core DESIGN.md tokens and meets WCAG 2.2 AA contrast', () => {
+    const cssFile = fs.readdirSync(path.join(ROOT, 'dist/assets')).find((f) => f.endsWith('.css'));
+    assert.ok(cssFile, 'compiled CSS missing');
+    const css = fs.readFileSync(path.join(ROOT, 'dist/assets', cssFile), 'utf8').toLowerCase();
+
+    for (const alts of [
+      ['#2a2424'], ['#f7f7f7'], ['#000000', '#000'], ['#e9ff64'], ['#eeeeee', '#eee'],
+      ['tomato-grotesk'], ['schibsted grotesk variable'],
+      ['19.6px'], ['6.4px'], ['12.8px'], ['22.4px'], ['27px'], ['28.8px'], ['32px'], ['33.6px'],
+      ['300ms', '.3s'], ['focus-visible'], ['prefers-reduced-motion'],
+    ]) {
+      assert.ok(alts.some((t) => css.includes(t)), `missing CSS token ${alts.join(' / ')}`);
+    }
+
+    for (const [fg, bg] of [
+      ['#2a2424', '#f7f7f7'],
+      ['#2a2424', '#eeeeee'],
+      ['#2a2424', '#e9ff64'],
+      ['#f7f7f7', '#000000'],
+      ['#e9ff64', '#000000'],
+      ['#8f1d1d', '#f7f7f7'],
+      ['#8f1d1d', '#eeeeee'],
+    ]) {
+      assert.ok(contrastRatio(fg, bg) >= 4.5, `contrast ${fg} on ${bg} < 4.5`);
+    }
+  });
+});
+
+describe('SSR rendering & overlays', () => {
+  it('renders App with valid anchor targets and existing images', async () => {
+    const { App } = await vite.ssrLoadModule('/src/App.tsx');
+    const html = renderToStaticMarkup(React.createElement(App));
+
+    const ids = new Set([...html.matchAll(/id="([^"]+)"/g)].map((m) => m[1]));
+    for (const [, target] of html.matchAll(/href="#([^"]+)"/g)) {
+      assert.ok(ids.has(target), `broken anchor #${target}`);
+    }
+    for (const [, src] of html.matchAll(/src="(\/images\/[^"]+)"/g)) {
+      assert.ok(fs.existsSync(path.join(ROOT, 'dist', src)), `missing built image ${src}`);
+    }
+    for (const expected of [
+      'The Apex Desk Shelf',
+      'Ergonomic Monitor Arm',
+      'Leather &amp; Merino Wool Desk Mat',
+      'MagSafe Dock',
+      'MagSafe Wireless Charging Tray',
+      'CNC-Machined Aluminum Shelf Legs',
+      'Integrated Under-Desk Cable Canal',
+      'WIRED',
+      'Fast Company',
+      'Wallpaper*',
+      'GQ',
+      'TechCrunch',
+      'Free carbon-neutral shipping ($150+)',
+      '30-day home trial',
+      'Lifetime warranty',
+      'mailto:studio@sonderform.com',
+    ]) {
+      assert.ok(html.includes(expected), `missing expected copy: ${expected}`);
+    }
+  });
+
+  it('renders all 5 overlays in open state with accurate initial finish', async () => {
+    const { PRODUCTS } = await vite.ssrLoadModule('/src/data/catalog.ts');
+    const { CartDrawer } = await vite.ssrLoadModule('/src/components/CartDrawer.tsx');
+    const { SearchDialog } = await vite.ssrLoadModule('/src/components/SearchDialog.tsx');
+    const { ProductDialog } = await vite.ssrLoadModule('/src/components/ProductDialog.tsx');
+    const { FilmDialog } = await vite.ssrLoadModule('/src/components/FilmDialog.tsx');
+    const { AccountDialog } = await vite.ssrLoadModule('/src/components/AccountDialog.tsx');
+    const noop = () => {};
+
+    const cartHtml = renderToStaticMarkup(
+      React.createElement(CartDrawer, {
+        open: true,
+        items: [{ key: 'apex-desk-shelf__oak', productId: 'apex-desk-shelf', finish: 'oak', quantity: 1 }],
+        onClose: noop,
+        onStep: noop,
+        onRemove: noop,
+        onClear: noop,
+      }),
+    );
+    assert.match(cartHtml, /Free shipping/);
+    assert.match(cartHtml, /\$280/);
+
+    const searchHtml = renderToStaticMarkup(
+      React.createElement(SearchDialog, { open: true, onClose: noop, onInspect: noop, onAdd: noop }),
+    );
+    assert.match(searchHtml, /\$480/);
+
+    const dock = PRODUCTS.find((p) => p.id === 'magsafe-dock');
+    const productHtml = renderToStaticMarkup(
+      React.createElement(ProductDialog, {
+        product: dock,
+        initialFinish: 'matte-black',
+        onClose: noop,
+        onAdd: noop,
+      }),
+    );
+    assert.match(productHtml, /product-magsafe-black\.jpg/);
+
+    assert.match(
+      renderToStaticMarkup(React.createElement(FilmDialog, { open: true, onClose: noop })),
+      /Architecture/,
+    );
+    assert.match(
+      renderToStaticMarkup(React.createElement(AccountDialog, { open: true, onClose: noop })),
+      /Sign in/,
+    );
+  });
+});

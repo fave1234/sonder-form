@@ -1,154 +1,138 @@
-import { useCallback, useMemo, useState } from 'react';
-import { AccountModal } from './components/AccountModal';
-import { BestsellersGrid } from './components/BestsellersGrid';
-import { BrandIntro } from './components/BrandIntro';
-import { CartDrawer, type CartItem } from './components/CartDrawer';
-import { Craftsmanship } from './components/Craftsmanship';
+import { useCallback, useEffect, useState } from 'react';
+import { AccountDialog } from './components/AccountDialog';
+import { CartDrawer } from './components/CartDrawer';
+import { Ecosystem } from './components/Ecosystem';
+import { FilmDialog } from './components/FilmDialog';
 import { Footer } from './components/Footer';
-import { Hero } from './components/Hero';
-import { ModularEcosystem } from './components/ModularEcosystem';
 import { Navbar } from './components/Navbar';
-import { ProductFilmModal } from './components/ProductFilmModal';
-import { ProductQuickView } from './components/ProductQuickView';
-import { Reviews } from './components/Reviews';
-import { SearchModal } from './components/SearchModal';
-import { SocialProofBar } from './components/SocialProofBar';
-import { TrustBadges } from './components/TrustBadges';
+import { ProductDialog } from './components/ProductDialog';
+import { ProductGrid } from './components/ProductGrid';
+import { SearchDialog } from './components/SearchDialog';
+import { Guarantees, Hero, Materials, PressRow, Stories } from './components/Sections';
 import type { FinishId, Product } from './data/catalog';
+import {
+  addToCart,
+  cartTotals,
+  loadCart,
+  removeFromCart,
+  saveCart,
+  stepCartQty,
+  type CartItem,
+} from './lib/store';
+
+type Overlay =
+  | { kind: 'none' }
+  | { kind: 'menu' }
+  | { kind: 'cart' }
+  | { kind: 'search' }
+  | { kind: 'account' }
+  | { kind: 'film' }
+  | { kind: 'product'; product: Product; finish: FinishId };
+
+const NONE: Overlay = { kind: 'none' };
 
 export function App() {
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
-  const [cartOpen, setCartOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [accountOpen, setAccountOpen] = useState(false);
-  const [filmOpen, setFilmOpen] = useState(false);
-  const [quickView, setQuickView] = useState<{
-    product: Product;
-    finish: FinishId;
-  } | null>(null);
+  const [items, setItems] = useState<CartItem[]>(loadCart);
+  const [overlay, setOverlay] = useState<Overlay>(NONE);
 
-  const cartCount = useMemo(
-    () => cartItems.reduce((sum, item) => sum + item.quantity, 0),
-    [cartItems],
+  useEffect(() => saveCart(items), [items]);
+
+  // Global search shortcut (Cmd/Ctrl+K or '/' when not typing in a field).
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setOverlay((prev) => (prev.kind === 'search' ? NONE : { kind: 'search' }));
+      } else if (
+        event.key === '/' &&
+        overlay.kind === 'none' &&
+        !(
+          event.target instanceof HTMLElement &&
+          (event.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName))
+        )
+      ) {
+        event.preventDefault();
+        setOverlay({ kind: 'search' });
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [overlay.kind]);
+
+  const close = useCallback(() => setOverlay(NONE), []);
+  const openMenu = useCallback(() => setOverlay({ kind: 'menu' }), []);
+  const openSearch = useCallback(() => setOverlay({ kind: 'search' }), []);
+  const openAccount = useCallback(() => setOverlay({ kind: 'account' }), []);
+  const openCart = useCallback(() => setOverlay({ kind: 'cart' }), []);
+  const openFilm = useCallback(() => setOverlay({ kind: 'film' }), []);
+  const inspect = useCallback(
+    (product: Product, finish: FinishId) => setOverlay({ kind: 'product', product, finish }),
+    [],
   );
 
-  const handleAddToBag = useCallback((product: Product, finish: FinishId) => {
-    const key = `${product.id}__${finish}`;
-    setCartItems((prev) => {
-      const existing = prev.find((item) => item.key === key);
-      if (existing) {
-        return prev.map((item) =>
-          item.key === key ? { ...item, quantity: item.quantity + 1 } : item,
-        );
-      }
-      return [...prev, { key, product, finish, quantity: 1 }];
-    });
-    setCartOpen(true);
+  const handleAdd = useCallback((productId: string, finish: FinishId) => {
+    setItems((prev) => addToCart(prev, productId, finish));
+    setOverlay({ kind: 'cart' });
   }, []);
 
-  const handleUpdateQty = useCallback((key: string, delta: number) => {
-    setCartItems((prev) =>
-      prev
-        .map((item) =>
-          item.key === key ? { ...item, quantity: item.quantity + delta } : item,
-        )
-        .filter((item) => item.quantity > 0),
-    );
-  }, []);
-
-  const handleRemoveItem = useCallback((key: string) => {
-    setCartItems((prev) => prev.filter((item) => item.key !== key));
-  }, []);
-
-  const handleClearCart = useCallback(() => {
-    setCartItems([]);
-  }, []);
+  const { count } = cartTotals(items);
 
   return (
-    <div className="min-h-screen bg-canvas text-primary">
-      <a href="#main-content" className="sf-skip-link">
-        Skip to main content
+    <div className="min-h-screen bg-canvas text-ink">
+      <a href="#main" className="skip-link">
+        Skip to content
       </a>
 
-      {/* Full-bleed dark walnut hero with vertical right-edge wordmark */}
-      <Hero onWatchFilm={() => setFilmOpen(true)} />
+      <Hero onOpenFilm={openFilm} />
 
-      {/* Sticky utility navigation bar anchored below hero */}
       <Navbar
-        cartCount={cartCount}
-        onOpenSearch={() => setSearchOpen(true)}
-        onOpenAccount={() => setAccountOpen(true)}
-        onOpenCart={() => setCartOpen(true)}
+        cartCount={count}
+        menuOpen={overlay.kind === 'menu'}
+        onOpenMenu={openMenu}
+        onCloseMenu={close}
+        onOpenSearch={openSearch}
+        onOpenAccount={openAccount}
+        onOpenCart={openCart}
       />
 
-      <main id="main-content">
-        {/* Indented editorial statement ("We are Sonder Form") */}
-        <BrandIntro />
-
-        {/* Oversized 2x2 showcase grid with live finish swatches */}
-        <BestsellersGrid
-          onAddToBag={handleAddToBag}
-          onQuickView={(product, finish) => setQuickView({ product, finish })}
-          onOpenCatalog={() => setSearchOpen(true)}
-        />
-
-        {/* Full-width modular ecosystem diagram + 3-column module index */}
-        <ModularEcosystem />
-
-        {/* 3-column editorial stories & verified buyer notes */}
-        <Reviews />
-
-        {/* Indented press intro + monochrome logo row + hairline track */}
-        <SocialProofBar />
-
-        {/* Minimal 3-column guarantees strip */}
-        <TrustBadges />
-
-        {/* Full-bleed 50/50 split: macro photography left, stark black slab right */}
-        <Craftsmanship onOpenCatalog={() => setSearchOpen(true)} />
+      <main id="main">
+        <ProductGrid onAdd={handleAdd} onInspect={inspect} onOpenSearch={openSearch} />
+        <Ecosystem />
+        <Stories />
+        <PressRow />
+        <Guarantees />
+        <Materials onOpenSearch={openSearch} />
       </main>
 
-      {/* Architectural footer with flush acid-lime corner tile & monumental wordmark */}
-      <Footer
-        onOpenSearch={() => setSearchOpen(true)}
-        onOpenAccount={() => setAccountOpen(true)}
-      />
+      <Footer onOpenSearch={openSearch} onOpenAccount={openAccount} />
 
-      {/* Interactive overlays */}
       <CartDrawer
-        open={cartOpen}
-        items={cartItems}
-        onClose={() => setCartOpen(false)}
-        onUpdateQty={handleUpdateQty}
-        onRemove={handleRemoveItem}
-        onClearCart={handleClearCart}
+        open={overlay.kind === 'cart'}
+        items={items}
+        onClose={close}
+        onStep={(key, delta) => setItems((prev) => stepCartQty(prev, key, delta))}
+        onRemove={(key) => setItems((prev) => removeFromCart(prev, key))}
+        onClear={() => setItems([])}
       />
 
-      <SearchModal
-        open={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        onSelectProduct={(product, finish) => setQuickView({ product, finish })}
-        onAddToBag={handleAddToBag}
+      <SearchDialog
+        open={overlay.kind === 'search'}
+        onClose={close}
+        onInspect={inspect}
+        onAdd={handleAdd}
       />
 
-      <ProductQuickView
-        key={quickView ? `${quickView.product.id}__${quickView.finish}` : 'closed'}
-        selection={quickView}
-        onClose={() => setQuickView(null)}
-        onAddToBag={handleAddToBag}
+      <ProductDialog
+        key={overlay.kind === 'product' ? `${overlay.product.id}__${overlay.finish}` : 'closed'}
+        product={overlay.kind === 'product' ? overlay.product : null}
+        initialFinish={overlay.kind === 'product' ? overlay.finish : 'walnut'}
+        onClose={close}
+        onAdd={handleAdd}
       />
 
-      <ProductFilmModal
-        open={filmOpen}
-        onClose={() => setFilmOpen(false)}
-      />
+      <FilmDialog key={overlay.kind === 'film' ? 'open' : 'closed'} open={overlay.kind === 'film'} onClose={close} />
 
-      <AccountModal
-        open={accountOpen}
-        onClose={() => setAccountOpen(false)}
-      />
+      <AccountDialog open={overlay.kind === 'account'} onClose={close} />
     </div>
   );
 }
-
-export default App;
