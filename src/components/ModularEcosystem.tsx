@@ -6,23 +6,32 @@ export function ModularEcosystem() {
   const [activeId, setActiveId] = useState<string>(ECOSYSTEM_PINS[0].id);
 
   return (
-    <section id="ecosystem" className="bg-canvas py-20 sm:py-24 lg:py-28">
-      <div className="container-sf">
+    <section
+      id="ecosystem"
+      className="bg-canvas pb-[var(--space-section-md)] lg:pb-[var(--space-section-lg)]"
+    >
+      <div className="sf-frame">
         <Reveal>
-          <div className="mx-auto max-w-[620px] text-center">
-            <h2 className="font-editorial text-[32px] leading-[1.15] font-medium tracking-[-0.02em] text-ink sm:text-[36px] lg:text-[40px] lg:leading-[1.14]">
-              One foundation. Infinite configurations.
-            </h2>
-            <p className="mt-4 text-[16px] leading-[1.65] text-muted">
-              Magnetic mounts and slide-lock aluminum rails let you adapt your
-              desk to how you work.
-            </p>
+          <div className="grid grid-cols-1 items-end gap-[var(--space-3)] lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <h2 className="text-lg leading-[1.12] font-medium tracking-[-0.015em] text-primary uppercase">
+                One foundation.
+                <br />
+                Infinite configurations.
+              </h2>
+            </div>
+            <div className="lg:col-span-4 lg:col-start-7">
+              <p className="text-sm leading-[19.6px] text-muted-ink">
+                Magnetic mounts and slide-lock aluminum rails let you adapt your
+                desk to how you work.
+              </p>
+            </div>
           </div>
         </Reveal>
 
-        <Reveal delayMs={100} className="mt-12 sm:mt-14">
-          {/* Interactive annotated studio image */}
-          <div className="relative overflow-hidden rounded-[8px] border border-border bg-studio shadow-[0_14px_40px_rgba(27,26,23,0.05)]">
+        <Reveal delayMs={80} className="mt-[var(--space-6)]">
+          {/* Full-width 16:9 sharp-edged diagram */}
+          <div className="relative overflow-hidden bg-strong">
             <img
               src="/images/ecosystem-desk.jpg"
               alt="Sonder Form modular American walnut desk shelf ecosystem highlighting the MagSafe Wireless Charging Tray, CNC-Machined Aluminum Shelf Legs, and Integrated Under-Desk Cable Canal"
@@ -31,7 +40,7 @@ export function ModularEcosystem() {
               className="aspect-[16/9] w-full object-cover"
             />
 
-            {/* Callout pins */}
+            {/* Sharp square architectural callout pins */}
             {ECOSYSTEM_PINS.map((pin) => {
               const isActive = pin.id === activeId;
               const isRight = pin.labelPlacement === 'right';
@@ -50,44 +59,29 @@ export function ModularEcosystem() {
                     onMouseEnter={() => setActiveId(pin.id)}
                     aria-pressed={isActive}
                     aria-label={`${pin.index}: ${pin.label}`}
-                    className="group relative flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline-offset-0"
+                    className="group relative flex h-11 w-11 items-center justify-center"
                   >
-                    {/* Subtle pulsing halo on active pin */}
                     <span
-                      aria-hidden="true"
-                      className={`absolute h-7 w-7 rounded-full border border-white/80 ${
-                        isActive ? 'animate-pin-pulse bg-walnut/30' : 'opacity-0'
-                      }`}
-                    />
-                    {/* Crisp pin dot */}
-                    <span
-                      className={`relative flex h-6 w-6 items-center justify-center rounded-full border-2 border-white text-[10px] font-semibold shadow-[0_4px_14px_rgba(27,26,23,0.32)] transition-all duration-200 lg:h-5 lg:w-5 ${
+                      className={`flex h-6 w-6 items-center justify-center border text-xs font-semibold tabular-nums transition-colors duration-instant ${
                         isActive
-                          ? 'scale-110 bg-walnut text-white'
-                          : 'bg-forest text-white group-hover:scale-110 group-hover:bg-walnut'
+                          ? 'border-line bg-accent text-primary'
+                          : 'border-secondary bg-primary text-secondary group-hover:border-line group-hover:bg-accent group-hover:text-primary'
                       }`}
                     >
-                      <span className="lg:hidden">{pin.index.replace(/^0/, '')}</span>
-                      <span className="hidden h-1.5 w-1.5 rounded-full bg-white lg:block" />
+                      {pin.index.replace(/^0/, '')}
                     </span>
 
-                    {/* Floating label pill (visible on desktop where canvas has ample room) */}
+                    {/* Flat architectural label flag on desktop */}
                     <span
-                      className={`pointer-events-none absolute hidden items-center gap-2 rounded-[4px] border px-3 py-2 text-left text-[13px] leading-tight font-medium whitespace-nowrap shadow-[0_8px_24px_rgba(27,26,23,0.12)] backdrop-blur-md transition-all duration-200 lg:inline-flex ${
-                        isRight ? 'left-full ml-1' : 'right-full mr-1'
+                      className={`pointer-events-none absolute hidden items-center gap-[var(--space-1)] border px-[var(--space-2)] py-[var(--space-1)] text-left text-xs font-semibold tracking-[0.04em] whitespace-nowrap uppercase transition-colors duration-instant lg:inline-flex ${
+                        isRight ? 'left-full' : 'right-full'
                       } ${
                         isActive
-                          ? 'border-walnut/60 bg-surface text-ink'
-                          : 'border-border/90 bg-surface/92 text-ink/90 group-hover:border-walnut/50 group-hover:bg-surface'
+                          ? 'border-line bg-accent text-primary'
+                          : 'border-line bg-canvas text-primary group-hover:bg-accent'
                       }`}
                     >
-                      <span
-                        className={`text-[11px] font-semibold tracking-[0.06em] ${
-                          isActive ? 'text-walnut' : 'text-muted'
-                        }`}
-                      >
-                        {pin.index}
-                      </span>
+                      <span className="tabular-nums">{pin.index}</span>
                       <span>{pin.label}</span>
                     </span>
                   </button>
@@ -96,8 +90,8 @@ export function ModularEcosystem() {
             })}
           </div>
 
-          {/* Synchronized 3-column architectural spec strip (also ensures full clarity on mobile) */}
-          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
+          {/* Synchronized 3-column architectural module strip */}
+          <div className="mt-[var(--space-3)] grid grid-cols-1 gap-[var(--space-3)] md:grid-cols-3">
             {ECOSYSTEM_PINS.map((pin) => {
               const isActive = pin.id === activeId;
               return (
@@ -107,36 +101,34 @@ export function ModularEcosystem() {
                   onClick={() => setActiveId(pin.id)}
                   onMouseEnter={() => setActiveId(pin.id)}
                   aria-pressed={isActive}
-                  className={`flex min-h-11 flex-col rounded-[8px] border p-5 text-left transition-all duration-200 sm:p-6 ${
+                  className={`flex min-h-11 flex-col justify-between border-t px-[var(--space-3)] py-[var(--space-3)] text-left transition-colors duration-instant ${
                     isActive
-                      ? 'border-walnut/60 bg-surface shadow-[0_8px_24px_rgba(27,26,23,0.05)]'
-                      : 'border-border bg-surface/60 hover:border-ink/20 hover:bg-surface'
+                      ? 'sf-border-compound border-t-line bg-strong'
+                      : 'border-t-line-subtle bg-transparent hover:border-t-line hover:bg-strong/60'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-3">
-                    <span
-                      className={`text-[12px] font-semibold tracking-[0.12em] ${
-                        isActive ? 'text-walnut' : 'text-muted'
-                      }`}
-                    >
-                      {pin.index}
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className={`h-1.5 w-1.5 rounded-full transition-colors ${
-                        isActive ? 'bg-walnut' : 'bg-border'
-                      }`}
-                    />
+                  <div>
+                    <h3 className="text-sm leading-[19.6px] font-medium tracking-[0.02em] text-primary uppercase">
+                      {pin.label}
+                    </h3>
+                    <p className="mt-[var(--space-1)] text-sm leading-[19.6px] text-muted-ink">
+                      {pin.detail}
+                    </p>
                   </div>
-                  <h3 className="font-editorial mt-2.5 text-[18px] leading-[1.3] font-medium text-ink">
-                    {pin.label}
-                  </h3>
-                  <p className="mt-1 text-[12.5px] font-medium text-walnut">
-                    {pin.spec}
-                  </p>
-                  <p className="mt-2.5 text-[14px] leading-[1.6] text-muted">
-                    {pin.detail}
-                  </p>
+
+                  <div className="mt-[var(--space-3)] flex flex-wrap items-center justify-between gap-[var(--space-2)]">
+                    <div className="flex items-center gap-[var(--space-1)]">
+                      <span className={isActive ? 'sf-tag sf-tag-accent' : 'sf-tag sf-tag-dark'}>
+                        {pin.primaryTag}
+                      </span>
+                      <span className="sf-tag sf-tag-neutral">
+                        {pin.secondaryTag}
+                      </span>
+                    </div>
+                    <span className="text-xs font-medium tracking-[0.04em] text-muted-ink uppercase tabular-nums">
+                      Module {pin.index}
+                    </span>
+                  </div>
                 </button>
               );
             })}

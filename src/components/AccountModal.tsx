@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Check, X } from 'lucide-react';
+import { ArrowUpRight, Check, X } from 'lucide-react';
 
 interface AccountModalProps {
   open: boolean;
@@ -8,11 +8,11 @@ interface AccountModalProps {
 
 export function AccountModal({ open, onClose }: AccountModalProps) {
   const [email, setEmail] = useState('');
-  const [sent, setSent] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'loading' | 'error' | 'sent'>('idle');
 
   useEffect(() => {
     if (!open) {
-      setSent(false);
+      setStatus('idle');
       setEmail('');
       return;
     }
@@ -34,90 +34,113 @@ export function AccountModal({ open, onClose }: AccountModalProps) {
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!email.trim().includes('@')) return;
-    setSent(true);
+    const trimmed = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setStatus('error');
+      return;
+    }
+    setStatus('loading');
+    window.setTimeout(() => {
+      setStatus('sent');
+    }, 300);
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center p-[var(--space-3)]"
       role="dialog"
       aria-modal="true"
-      aria-label="Account sign in"
+      aria-label="Account and studio contact"
     >
       <div
-        className="animate-fade-in fixed inset-0 bg-ink/40 backdrop-blur-[2px]"
+        className="sf-backdrop-soft animate-fade-in fixed inset-0"
         onClick={onClose}
       />
 
-      <div className="animate-scale-in relative w-full max-w-[420px] rounded-[8px] border border-border bg-canvas p-7 shadow-2xl sm:p-8">
+      <div className="animate-scale-in relative w-full max-w-[440px] border border-line bg-canvas p-[var(--space-6)] sm:p-[var(--space-7)]">
         <button
           type="button"
           onClick={onClose}
           aria-label="Close account dialog"
-          className="absolute top-3 right-3 inline-flex h-11 w-11 items-center justify-center rounded-[4px] text-ink transition-colors hover:bg-ink/5 hover:text-walnut"
+          className="absolute top-[var(--space-2)] right-[var(--space-2)] inline-flex min-h-11 min-w-11 items-center justify-center text-primary transition-colors duration-instant hover:bg-accent"
         >
-          <X className="h-5 w-5" strokeWidth={1.6} />
+          <X className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
         </button>
 
-        {sent ? (
-          <div className="py-4 text-center">
-            <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-forest text-white">
-              <Check className="h-5 w-5" strokeWidth={2} />
+        {status === 'sent' ? (
+          <div className="py-[var(--space-3)]">
+            <span className="flex h-11 w-11 items-center justify-center border border-line bg-accent text-primary">
+              <Check className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
             </span>
-            <h2 className="font-editorial mt-4 text-[24px] font-medium text-ink">
-              Sign-in link previewed
+            <h2 className="mt-[var(--space-4)] text-lg leading-[1.12] font-medium text-primary uppercase">
+              Access link previewed
             </h2>
-            <p className="mt-2 text-[14px] leading-[1.6] text-muted">
-              In a live store, a one-time access link for{' '}
-              <span className="font-medium text-ink">{email}</span> would arrive
-              shortly.
+            <p className="mt-[var(--space-2)] text-sm leading-[19.6px] text-muted-ink">
+              In a live store, a one-time sign-in link for{' '}
+              <span className="font-semibold text-primary">{email}</span> would
+              arrive shortly.
             </p>
             <button
               type="button"
               onClick={onClose}
-              className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-[4px] bg-forest px-6 text-[14px] font-semibold tracking-[0.025em] text-white transition-colors hover:bg-forest-hover"
+              className="sf-btn sf-btn-primary mt-[var(--space-6)] w-full justify-between"
             >
-              Return to Store
+              <span>Return to Store</span>
+              <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
             </button>
           </div>
         ) : (
           <>
-            <p className="text-[11.5px] font-semibold tracking-[0.16em] text-walnut uppercase">
-              SONDER FORM ACCOUNT
-            </p>
-            <h2 className="font-editorial mt-2 text-[28px] leading-[1.18] font-medium text-ink">
+            <span className="sf-tag sf-tag-accent">Studio Access</span>
+            <h2 className="mt-[var(--space-3)] pr-[var(--space-6)] text-lg leading-[1.12] font-medium text-primary uppercase">
               Welcome back
             </h2>
-            <p className="mt-2 text-[14px] leading-[1.6] text-muted">
-              Enter your email to manage orders, warranty registrations, and
-              saved finishes.
+            <p className="mt-[var(--space-2)] text-sm leading-[19.6px] text-muted-ink">
+              Enter your email to manage orders, warranty registrations, trade
+              inquiries, and saved finishes.
             </p>
 
-            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="mt-[var(--space-4)] space-y-[var(--space-4)]">
               <div>
                 <label
                   htmlFor="account-email"
-                  className="block text-[13px] font-medium text-ink"
+                  className="block text-xs font-semibold tracking-[0.06em] text-primary uppercase"
                 >
                   Email address
                 </label>
                 <input
                   id="account-email"
                   type="email"
-                  required
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  disabled={status === 'loading'}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (status !== 'idle') setStatus('idle');
+                  }}
                   placeholder="you@studio.com"
-                  className="mt-1.5 min-h-12 w-full rounded-[4px] border border-border bg-surface px-4 text-[14px] text-ink placeholder:text-muted/70 focus:border-walnut focus:outline-none"
+                  aria-invalid={status === 'error'}
+                  aria-describedby="account-feedback"
+                  className="sf-input mt-[var(--space-1)]"
                 />
+                <p id="account-feedback" aria-live="polite" className="mt-1 min-h-[16px] text-xs">
+                  {status === 'error' && (
+                    <span className="font-medium text-error">
+                      Enter a valid email address.
+                    </span>
+                  )}
+                </p>
               </div>
 
               <button
                 type="submit"
-                className="inline-flex min-h-12 w-full items-center justify-center rounded-[4px] bg-forest px-6 text-[14px] font-semibold tracking-[0.025em] text-white transition-colors hover:bg-forest-hover"
+                disabled={status === 'loading'}
+                data-loading={status === 'loading'}
+                className="sf-btn sf-btn-primary w-full justify-between"
               >
-                Continue with Email
+                <span>
+                  {status === 'loading' ? 'Sending link...' : 'Continue with Email'}
+                </span>
+                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
               </button>
             </form>
           </>

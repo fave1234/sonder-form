@@ -50,25 +50,25 @@ export function ProductFilmModal({ open, onClose }: ProductFilmModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center p-[var(--space-3)] sm:p-[var(--space-4)]"
       role="dialog"
       aria-modal="true"
       aria-label="The Apex Collection product film"
     >
       <div
-        className="animate-fade-in fixed inset-0 bg-ink/80 backdrop-blur-sm"
+        className="sf-backdrop animate-fade-in fixed inset-0"
         onClick={onClose}
       />
 
-      <div className="animate-scale-in relative w-full max-w-[960px] overflow-hidden rounded-[8px] border border-white/15 bg-ink text-canvas shadow-2xl">
+      <div className="sf-surface-dark animate-scale-in relative w-full max-w-[980px] overflow-hidden border border-line-dark bg-base text-secondary">
         {/* Top bar */}
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5 sm:px-6">
-          <div className="flex items-center gap-3">
-            <span className="text-[11px] font-semibold tracking-[0.18em] text-[#D8B496] uppercase">
+        <div className="flex items-center justify-between border-b border-line-dark px-[var(--space-4)] py-[var(--space-2)]">
+          <div className="flex items-center gap-[var(--space-2)] text-xs uppercase">
+            <span className="font-semibold tracking-[0.1em] text-accent">
               Studio Film · 01:35
             </span>
-            <span aria-hidden="true" className="text-white/25">|</span>
-            <span className="text-[13px] text-canvas/80">
+            <span aria-hidden="true" className="text-line-dark">/</span>
+            <span className="tracking-[0.04em] text-dark-muted">
               The Apex Collection
             </span>
           </div>
@@ -76,14 +76,14 @@ export function ProductFilmModal({ open, onClose }: ProductFilmModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close product film"
-            className="-mr-1 inline-flex h-11 w-11 items-center justify-center rounded-[4px] text-canvas/80 transition-colors hover:bg-white/10 hover:text-white"
+            className="-mr-[var(--space-1)] inline-flex min-h-11 min-w-11 items-center justify-center text-secondary transition-colors duration-instant hover:bg-accent hover:text-primary"
           >
-            <X className="h-5 w-5" strokeWidth={1.6} />
+            <X className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
           </button>
         </div>
 
         {/* Visual frame */}
-        <div className="relative aspect-[16/9] w-full overflow-hidden bg-black">
+        <div className="relative aspect-[16/9] w-full overflow-hidden bg-base">
           <img
             key={chapter.id}
             src={chapter.image}
@@ -92,43 +92,43 @@ export function ProductFilmModal({ open, onClose }: ProductFilmModalProps) {
               playing ? 'animate-ken-burns' : ''
             }`}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent" />
+          <div aria-hidden="true" className="sf-hero-scrim pointer-events-none absolute inset-0" />
 
           {/* Caption overlay */}
-          <div className="absolute inset-x-0 bottom-0 flex flex-col justify-end p-6 sm:p-9">
-            <p className="text-[11.5px] font-semibold tracking-[0.18em] text-[#E3C2A6] uppercase">
+          <div className="absolute inset-x-0 bottom-0 p-[var(--space-4)] sm:p-[var(--space-7)]">
+            <p className="text-xs font-semibold tracking-[0.1em] text-accent uppercase tabular-nums">
               Chapter {chapter.number} · {chapter.durationSec}
             </p>
-            <h2 className="font-editorial mt-1.5 text-[24px] font-medium text-white sm:text-[32px]">
+            <h2 className="mt-[var(--space-1)] text-lg font-medium tracking-[-0.015em] text-secondary uppercase sm:text-[32px]">
               {chapter.title}
             </h2>
-            <p className="mt-2 max-w-[560px] text-[14px] leading-[1.6] text-canvas/85 sm:text-[15.5px]">
+            <p className="mt-[var(--space-1)] max-w-[540px] text-sm leading-[19.6px] text-dark-muted">
               {chapter.caption}
             </p>
           </div>
         </div>
 
         {/* Chapter controls */}
-        <div className="flex flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="flex flex-col gap-[var(--space-3)] border-t border-line-dark px-[var(--space-4)] py-[var(--space-3)] sm:flex-row sm:items-center sm:justify-between">
           <button
             type="button"
             onClick={() => setPlaying((p) => !p)}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] border border-white/20 px-4 text-[13px] font-semibold tracking-[0.02em] text-white transition-colors hover:border-white/40 hover:bg-white/10 sm:w-auto"
+            className="sf-btn sf-btn-inverse shrink-0"
           >
             {playing ? (
               <>
-                <Pause className="h-3.5 w-3.5" strokeWidth={2} />
+                <Pause className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
                 <span>Pause Reel</span>
               </>
             ) : (
               <>
-                <Play className="h-3.5 w-3.5 fill-current" strokeWidth={1.5} />
+                <Play className="h-3.5 w-3.5 fill-current" strokeWidth={1.5} aria-hidden="true" />
                 <span>Play Reel</span>
               </>
             )}
           </button>
 
-          <div className="grid flex-1 grid-cols-2 gap-2 sm:max-w-[600px] sm:grid-cols-4">
+          <div className="grid flex-1 grid-cols-2 gap-[var(--space-2)] sm:max-w-[620px] sm:grid-cols-4">
             {FILM_CHAPTERS.map((item, idx) => {
               const active = idx === chapterIndex;
               return (
@@ -137,16 +137,13 @@ export function ProductFilmModal({ open, onClose }: ProductFilmModalProps) {
                   type="button"
                   onClick={() => setChapterIndex(idx)}
                   aria-current={active ? 'step' : undefined}
-                  className={`rounded-[4px] px-2.5 py-2 text-left transition-colors ${
-                    active ? 'bg-white/12 text-white' : 'text-canvas/60 hover:text-canvas'
+                  className={`min-h-11 border-t pt-[var(--space-1)] text-left transition-colors duration-instant ${
+                    active
+                      ? 'border-accent text-secondary'
+                      : 'border-line-dark text-dark-muted hover:border-secondary hover:text-secondary'
                   }`}
                 >
-                  <span
-                    className={`block h-0.5 w-full rounded-full ${
-                      active ? 'bg-[#D8B496]' : 'bg-white/20'
-                    }`}
-                  />
-                  <span className="mt-1.5 block truncate text-[12px] font-medium">
+                  <span className="block truncate text-xs font-medium tracking-[0.02em] uppercase">
                     {item.number} {item.title}
                   </span>
                 </button>
