@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Menu, Search, ShoppingBag, User, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Menu, Search, User, X } from 'lucide-react';
 
 interface NavbarProps {
   cartCount: number;
@@ -9,10 +9,11 @@ interface NavbarProps {
 }
 
 const NAV_LINKS = [
-  { label: 'Shop System', href: '#ecosystem' },
-  { label: 'Desk Shelves', href: '#bestsellers' },
-  { label: 'Accessories', href: '#bestsellers' },
+  { label: 'Shop System', href: '#bestsellers' },
+  { label: 'Ecosystem', href: '#ecosystem' },
+  { label: 'Reviews', href: '#reviews' },
   { label: 'About', href: '#craftsmanship' },
+  { label: 'Contact', href: '#footer' },
 ];
 
 export function Navbar({
@@ -21,16 +22,23 @@ export function Navbar({
   onOpenAccount,
   onOpenCart,
 }: NavbarProps) {
-  const [scrolled, setScrolled] = useState(false);
+  const headerRef = useRef<HTMLElement | null>(null);
+  const [isStuck, setIsStuck] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 12);
+    const updateStuck = () => {
+      const node = headerRef.current;
+      if (!node) return;
+      setIsStuck(node.getBoundingClientRect().top <= 1);
     };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    updateStuck();
+    window.addEventListener('scroll', updateStuck, { passive: true });
+    window.addEventListener('resize', updateStuck, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateStuck);
+      window.removeEventListener('resize', updateStuck);
+    };
   }, []);
 
   useEffect(() => {
@@ -52,89 +60,97 @@ export function Navbar({
   return (
     <>
       <header
-        className={`sticky top-0 z-40 border-b transition-all duration-300 ${
-          scrolled
-            ? 'border-border bg-canvas/82 shadow-[0_2px_16px_rgba(27,26,23,0.04)] backdrop-blur-md'
-            : 'border-border/60 bg-canvas/95 backdrop-blur-xs'
+        ref={headerRef}
+        className={`sticky top-0 z-40 border-b border-line-subtle bg-canvas transition-colors duration-instant ${
+          isStuck ? 'sf-nav-stuck' : ''
         }`}
       >
         <nav
           aria-label="Primary"
-          className="mx-auto grid h-[68px] w-full max-w-[1248px] grid-cols-[1fr_auto_1fr] items-center px-4 sm:h-[72px] sm:px-6"
+          className="sf-frame flex min-h-[56px] items-center justify-between gap-[var(--space-3)]"
         >
-          {/* Left: Hamburger (mobile/tablet) + Desktop navigation */}
-          <div className="flex items-center">
+          {/* Left: Mobile trigger + brand mark + subtle shipping notice */}
+          <div className="flex min-w-0 items-center gap-[var(--space-2)]">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav-drawer"
-              className="-ml-2 inline-flex h-11 w-11 items-center justify-center rounded-[4px] text-ink transition-colors hover:bg-ink/5 hover:text-walnut lg:hidden"
+              className="-ml-[var(--space-1)] inline-flex min-h-11 min-w-11 items-center justify-center text-primary transition-colors duration-instant hover:bg-accent lg:hidden"
             >
-              <Menu className="h-5 w-5" strokeWidth={1.6} />
+              <Menu className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
             </button>
 
-            <ul className="hidden items-center gap-5 lg:flex xl:gap-7">
+            <a
+              href="#top"
+              className="shrink-0 py-[var(--space-1)] text-sm font-semibold tracking-[-0.03em] text-primary transition-colors duration-instant hover:bg-accent"
+            >
+              sonder form
+            </a>
+
+            <p
+              role="region"
+              aria-label="Store announcement"
+              className="hidden truncate border-l border-line-subtle pl-[var(--space-2)] text-xs font-medium tracking-[0.04em] text-muted-ink uppercase xl:block"
+            >
+              Free shipping over $150 · 30-day in-home trial
+            </p>
+          </div>
+
+          {/* Right: Clean horizontal navigation + utility actions */}
+          <div className="flex items-center gap-[var(--space-3)] lg:gap-[var(--space-4)]">
+            <ul className="hidden items-center gap-[var(--space-4)] lg:flex">
               {NAV_LINKS.map((link) => (
                 <li key={link.label}>
                   <a
                     href={link.href}
-                    className="whitespace-nowrap py-2 text-[13.5px] font-medium tracking-[0.01em] text-ink/85 transition-colors duration-200 hover:text-walnut xl:text-[14px]"
+                    className="inline-flex min-h-11 items-center whitespace-nowrap px-[var(--space-1)] text-sm font-normal text-primary transition-colors duration-instant hover:bg-accent active:bg-primary active:text-secondary"
                   >
                     {link.label}
                   </a>
                 </li>
               ))}
             </ul>
-          </div>
 
-          {/* Center: Wordmark */}
-          <a
-            href="#top"
-            className="font-editorial justify-self-center whitespace-nowrap px-2 py-2 text-[15px] font-medium tracking-[0.16em] text-ink uppercase transition-colors hover:text-walnut sm:text-[17px] sm:tracking-[0.22em]"
-          >
-            SONDER FORM
-          </a>
-
-          {/* Right: Utility icons */}
-          <div className="-mr-2 flex items-center justify-end gap-0.5 sm:gap-1">
-            <button
-              type="button"
-              onClick={onOpenSearch}
-              aria-label="Search catalog"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-[4px] text-ink transition-colors hover:bg-ink/5 hover:text-walnut"
-            >
-              <Search className="h-[19px] w-[19px]" strokeWidth={1.6} />
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenAccount}
-              aria-label="Account"
-              className="hidden h-11 w-11 items-center justify-center rounded-[4px] text-ink transition-colors hover:bg-ink/5 hover:text-walnut sm:inline-flex"
-            >
-              <User className="h-[19px] w-[19px]" strokeWidth={1.6} />
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenCart}
-              aria-label={`Shopping bag, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`}
-              className="relative inline-flex h-11 w-11 items-center justify-center rounded-[4px] text-ink transition-colors hover:bg-ink/5 hover:text-walnut"
-            >
-              <ShoppingBag className="h-[19px] w-[19px]" strokeWidth={1.6} />
-              <span
-                aria-live="polite"
-                className={`absolute top-1.5 right-1.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full px-1 text-[10px] font-semibold leading-none transition-colors duration-200 ${
-                  cartCount > 0
-                    ? 'bg-forest text-white'
-                    : 'bg-border text-ink'
-                }`}
+            <div className="flex items-center gap-[var(--space-1)] border-line-subtle lg:border-l lg:pl-[var(--space-3)]">
+              <button
+                type="button"
+                onClick={onOpenSearch}
+                aria-label="Search catalog"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center text-primary transition-colors duration-instant hover:bg-accent active:bg-primary active:text-secondary"
               >
-                {cartCount}
-              </span>
-            </button>
+                <Search className="h-[17px] w-[17px]" strokeWidth={1.6} aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                onClick={onOpenAccount}
+                aria-label="Account"
+                className="hidden min-h-11 min-w-11 items-center justify-center text-primary transition-colors duration-instant hover:bg-accent active:bg-primary active:text-secondary sm:inline-flex"
+              >
+                <User className="h-[17px] w-[17px]" strokeWidth={1.6} aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                onClick={onOpenCart}
+                aria-label={`Shopping bag, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`}
+                className="inline-flex min-h-11 items-center gap-[var(--space-1)] px-[var(--space-2)] text-sm font-medium text-primary transition-colors duration-instant hover:bg-accent active:bg-primary active:text-secondary"
+              >
+                <span>Bag</span>
+                <span
+                  aria-live="polite"
+                  className={`inline-flex h-5 min-w-5 items-center justify-center border px-1 text-xs font-semibold tabular-nums transition-colors duration-instant ${
+                    cartCount > 0
+                      ? 'border-line bg-accent text-primary'
+                      : 'border-line-subtle bg-strong text-primary'
+                  }`}
+                >
+                  {cartCount}
+                </span>
+              </button>
+            </div>
           </div>
         </nav>
       </header>
@@ -149,67 +165,74 @@ export function Navbar({
           id="mobile-nav-drawer"
         >
           <div
-            className="animate-fade-in fixed inset-0 bg-ink/35 backdrop-blur-[2px]"
+            className="sf-backdrop-soft animate-fade-in fixed inset-0"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="animate-slide-in-left relative flex h-full w-full max-w-[340px] flex-col bg-canvas shadow-2xl">
-            <div className="flex h-[68px] items-center justify-between border-b border-border px-6">
-              <span className="font-editorial text-[15px] font-medium tracking-[0.18em] text-ink uppercase">
-                SONDER FORM
+          <div className="animate-slide-in-left relative flex h-full w-full max-w-[360px] flex-col border-r border-line bg-canvas">
+            <div className="flex min-h-[56px] items-center justify-between border-b border-line px-[var(--space-3)]">
+              <span className="text-sm font-semibold tracking-[-0.03em] text-primary">
+                sonder form
               </span>
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close navigation menu"
-                className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-[4px] text-ink transition-colors hover:bg-ink/5 hover:text-walnut"
+                className="-mr-[var(--space-1)] inline-flex min-h-11 min-w-11 items-center justify-center text-primary transition-colors duration-instant hover:bg-accent"
               >
-                <X className="h-5 w-5" strokeWidth={1.6} />
+                <X className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-6 py-8">
-              <ul className="space-y-1">
+            <div className="border-b border-line-subtle bg-strong px-[var(--space-3)] py-[var(--space-2)]">
+              <p className="text-xs font-medium tracking-[0.04em] text-primary uppercase">
+                Free shipping over $150 · 30-day in-home trial
+              </p>
+            </div>
+
+            <div className="flex-1 overflow-y-auto px-[var(--space-3)] py-[var(--space-4)]">
+              <ul>
                 {NAV_LINKS.map((link) => (
                   <li key={link.label}>
                     <a
                       href={link.href}
                       onClick={() => setMobileOpen(false)}
-                      className="font-editorial flex min-h-12 items-center border-b border-border/70 py-3 text-[24px] font-medium text-ink transition-colors hover:text-walnut"
+                      className="flex min-h-[52px] items-center justify-between border-b border-line-subtle text-lg font-medium tracking-[-0.01em] text-primary uppercase transition-colors duration-instant hover:bg-accent hover:px-[var(--space-2)]"
                     >
-                      {link.label}
+                      <span>{link.label}</span>
+                      <ArrowUpRight className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
                     </a>
                   </li>
                 ))}
               </ul>
 
-              <div className="mt-8 space-y-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    onOpenAccount();
-                  }}
-                  className="flex min-h-11 w-full items-center gap-3 rounded-[4px] px-1 text-left text-[15px] font-medium text-ink transition-colors hover:text-walnut"
-                >
-                  <User className="h-[18px] w-[18px]" strokeWidth={1.6} />
-                  <span>Account &amp; Orders</span>
-                </button>
+              <div className="mt-[var(--space-6)] flex flex-col gap-[var(--space-2)]">
                 <button
                   type="button"
                   onClick={() => {
                     setMobileOpen(false);
                     onOpenSearch();
                   }}
-                  className="flex min-h-11 w-full items-center gap-3 rounded-[4px] px-1 text-left text-[15px] font-medium text-ink transition-colors hover:text-walnut"
+                  className="sf-btn sf-btn-secondary w-full justify-between"
                 >
-                  <Search className="h-[18px] w-[18px]" strokeWidth={1.6} />
                   <span>Search the Collection</span>
+                  <Search className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    onOpenAccount();
+                  }}
+                  className="sf-btn sf-btn-primary w-full justify-between"
+                >
+                  <span>Account &amp; Orders</span>
+                  <User className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
                 </button>
               </div>
             </div>
 
-            <div className="border-t border-border px-6 py-6">
-              <p className="font-editorial text-[14px] text-muted italic">
+            <div className="border-t border-line px-[var(--space-3)] py-[var(--space-3)]">
+              <p className="text-xs font-medium tracking-[0.04em] text-muted-ink uppercase">
                 Engineered for focus. Designed for life.
               </p>
             </div>

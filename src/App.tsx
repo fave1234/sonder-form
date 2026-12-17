@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { AccountModal } from './components/AccountModal';
-import { AnnouncementBar } from './components/AnnouncementBar';
 import { BestsellersGrid } from './components/BestsellersGrid';
+import { BrandIntro } from './components/BrandIntro';
 import { CartDrawer, type CartItem } from './components/CartDrawer';
 import { Craftsmanship } from './components/Craftsmanship';
 import { Footer } from './components/Footer';
@@ -65,11 +65,15 @@ export function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-canvas text-ink">
-      {/* 1. Announcement Bar */}
-      <AnnouncementBar />
+    <div className="min-h-screen bg-canvas text-primary">
+      <a href="#main-content" className="sf-skip-link">
+        Skip to main content
+      </a>
 
-      {/* 2. Sticky Navbar */}
+      {/* Full-bleed dark walnut hero with vertical right-edge wordmark */}
+      <Hero onWatchFilm={() => setFilmOpen(true)} />
+
+      {/* Sticky utility navigation bar anchored below hero */}
       <Navbar
         cartCount={cartCount}
         onOpenSearch={() => setSearchOpen(true)}
@@ -77,33 +81,34 @@ export function App() {
         onOpenCart={() => setCartOpen(true)}
       />
 
-      <main>
-        {/* 3. Hero */}
-        <Hero onWatchFilm={() => setFilmOpen(true)} />
+      <main id="main-content">
+        {/* Indented editorial statement ("We are Sonder Form") */}
+        <BrandIntro />
 
-        {/* 4. Social Proof Bar */}
-        <SocialProofBar />
-
-        {/* 5. Modular Ecosystem Feature */}
-        <ModularEcosystem />
-
-        {/* 6. Bestsellers Grid */}
+        {/* Oversized 2x2 showcase grid with live finish swatches */}
         <BestsellersGrid
           onAddToBag={handleAddToBag}
           onQuickView={(product, finish) => setQuickView({ product, finish })}
+          onOpenCatalog={() => setSearchOpen(true)}
         />
 
-        {/* 7. Craftsmanship */}
-        <Craftsmanship />
+        {/* Full-width modular ecosystem diagram + 3-column module index */}
+        <ModularEcosystem />
 
-        {/* 8. Reviews */}
+        {/* 3-column editorial stories & verified buyer notes */}
         <Reviews />
 
-        {/* 9. Trust Badge Row */}
+        {/* Indented press intro + monochrome logo row + hairline track */}
+        <SocialProofBar />
+
+        {/* Minimal 3-column guarantees strip */}
         <TrustBadges />
+
+        {/* Full-bleed 50/50 split: macro photography left, stark black slab right */}
+        <Craftsmanship onOpenCatalog={() => setSearchOpen(true)} />
       </main>
 
-      {/* 10. Footer */}
+      {/* Architectural footer with flush acid-lime corner tile & monumental wordmark */}
       <Footer
         onOpenSearch={() => setSearchOpen(true)}
         onOpenAccount={() => setAccountOpen(true)}
@@ -127,6 +132,7 @@ export function App() {
       />
 
       <ProductQuickView
+        key={quickView ? `${quickView.product.id}__${quickView.finish}` : 'closed'}
         selection={quickView}
         onClose={() => setQuickView(null)}
         onAddToBag={handleAddToBag}

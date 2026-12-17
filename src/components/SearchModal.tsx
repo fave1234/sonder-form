@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { ArrowUpRight, Search, X } from 'lucide-react';
 import { ALL_PRODUCTS, type FinishId, type Product } from '../data/catalog';
 
 interface SearchModalProps {
@@ -57,72 +57,91 @@ export function SearchModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-12 pb-8 sm:pt-20"
+      className="fixed inset-0 z-50 flex items-start justify-center p-[var(--space-3)] pt-[var(--space-8)] sm:pt-[calc(var(--space-8)*2)]"
       role="dialog"
       aria-modal="true"
       aria-label="Search catalog"
     >
       <div
-        className="animate-fade-in fixed inset-0 bg-ink/40 backdrop-blur-[2px]"
+        className="sf-backdrop-soft animate-fade-in fixed inset-0"
         onClick={onClose}
       />
 
-      <div className="animate-scale-in relative flex max-h-[82vh] w-full max-w-[680px] flex-col overflow-hidden rounded-[8px] border border-border bg-canvas shadow-2xl">
-        {/* Input bar */}
-        <div className="flex items-center gap-3 border-b border-border bg-surface px-5 py-3">
-          <Search className="h-5 w-5 shrink-0 text-muted" strokeWidth={1.6} />
+      <div className="animate-scale-in relative flex max-h-[82vh] w-full max-w-[760px] flex-col overflow-hidden border border-line bg-canvas">
+        {/* Search header */}
+        <div className="flex items-center gap-[var(--space-2)] border-b border-line bg-strong px-[var(--space-4)] py-[var(--space-2)]">
+          <Search className="h-[18px] w-[18px] shrink-0 text-primary" strokeWidth={1.6} aria-hidden="true" />
+          <label htmlFor="catalog-search-input" className="sr-only">
+            Search Sonder Form catalog
+          </label>
           <input
+            id="catalog-search-input"
             ref={inputRef}
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search walnut shelves, monitor arms, MagSafe docks..."
-            className="h-11 flex-1 bg-transparent text-[15px] text-ink placeholder:text-muted/70 focus:outline-none"
+            className="min-h-11 flex-1 bg-transparent text-sm text-primary placeholder:text-muted-ink focus-visible:outline-none focus-visible:shadow-none"
           />
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close search"
-            className="-mr-1 inline-flex h-11 w-11 items-center justify-center rounded-[4px] text-ink transition-colors hover:bg-ink/5 hover:text-walnut"
+            aria-label="Close catalog search"
+            className="-mr-[var(--space-1)] inline-flex min-h-11 min-w-11 items-center justify-center text-primary transition-colors duration-instant hover:bg-accent"
           >
-            <X className="h-5 w-5" strokeWidth={1.6} />
+            <X className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
           </button>
         </div>
 
-        {/* Suggestions */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-border/70 px-5 py-3">
-          <span className="text-[11.5px] font-semibold tracking-[0.12em] text-muted uppercase">
-            Popular:
+        {/* Popular filters */}
+        <div className="flex flex-wrap items-center gap-[var(--space-1)] border-b border-line-subtle px-[var(--space-4)] py-[var(--space-2)]">
+          <span className="mr-[var(--space-1)] text-xs font-semibold tracking-[0.06em] text-muted-ink uppercase">
+            Index:
           </span>
-          {SUGGESTIONS.map((term) => (
-            <button
-              key={term}
-              type="button"
-              onClick={() => setQuery(term)}
-              className="rounded-[4px] border border-border bg-surface px-2.5 py-1 text-[12.5px] text-ink/85 transition-colors hover:border-walnut/50 hover:text-walnut"
-            >
-              {term}
-            </button>
-          ))}
+          {SUGGESTIONS.map((term) => {
+            const active = query.trim().toLowerCase() === term.toLowerCase();
+            return (
+              <button
+                key={term}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setQuery(active ? '' : term)}
+                className={`border px-[var(--space-2)] py-[var(--space-1)] text-xs font-medium transition-colors duration-instant ${
+                  active
+                    ? 'border-line bg-accent text-primary'
+                    : 'border-line-subtle bg-strong text-primary hover:border-line hover:bg-accent'
+                }`}
+              >
+                {term}
+              </button>
+            );
+          })}
         </div>
 
         {/* Results */}
-        <div className="flex-1 overflow-y-auto p-5">
+        <div className="flex-1 overflow-y-auto p-[var(--space-4)]">
           {results.length === 0 ? (
-            <div className="py-12 text-center">
-              <p className="font-editorial text-[20px] font-medium text-ink">
+            <div className="py-[var(--space-8)] text-center">
+              <p className="text-md font-medium text-primary uppercase">
                 No pieces match &ldquo;{query}&rdquo;
               </p>
-              <p className="mt-1.5 text-[14px] text-muted">
+              <p className="mt-[var(--space-1)] text-sm text-muted-ink">
                 Try searching for walnut, shelf, arm, mat, or cable canal.
               </p>
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                className="sf-btn sf-btn-secondary mt-[var(--space-4)]"
+              >
+                Clear Search
+              </button>
             </div>
           ) : (
-            <ul className="space-y-3">
+            <ul className="divide-y divide-line-subtle">
               {results.map((product) => (
                 <li
                   key={product.id}
-                  className="flex items-center gap-4 rounded-[8px] border border-border bg-surface p-3 transition-colors hover:border-walnut/40"
+                  className="flex items-center gap-[var(--space-3)] py-[var(--space-2)] first:pt-0 last:pb-0"
                 >
                   <button
                     type="button"
@@ -130,7 +149,7 @@ export function SearchModal({
                       onClose();
                       onSelectProduct(product, product.defaultFinish);
                     }}
-                    className="h-16 w-16 shrink-0 overflow-hidden rounded-[6px] bg-studio"
+                    className="h-16 w-16 shrink-0 overflow-hidden bg-strong"
                   >
                     <img
                       src={product.images[product.defaultFinish]}
@@ -140,21 +159,25 @@ export function SearchModal({
                   </button>
 
                   <div className="min-w-0 flex-1">
-                    <p className="text-[11px] font-semibold tracking-[0.12em] text-muted uppercase">
-                      {product.category}
-                    </p>
+                    <div className="flex items-center gap-[var(--space-1)]">
+                      <span className="sf-tag sf-tag-neutral">{product.category}</span>
+                      {product.id === 'complete-apex-system' && (
+                        <span className="sf-tag sf-tag-accent">Save $80</span>
+                      )}
+                    </div>
                     <button
                       type="button"
                       onClick={() => {
                         onClose();
                         onSelectProduct(product, product.defaultFinish);
                       }}
-                      className="font-editorial block truncate text-left text-[17px] font-medium text-ink transition-colors hover:text-walnut"
+                      className="mt-1 inline-flex max-w-full items-center gap-1 truncate text-left text-sm font-medium tracking-[0.01em] text-primary uppercase transition-colors duration-instant hover:bg-accent"
                     >
-                      {product.name}
+                      <span className="truncate">{product.name}</span>
+                      <ArrowUpRight className="h-3 w-3 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                     </button>
-                    <p className="mt-0.5 text-[13.5px] font-semibold text-ink">
-                      ${product.price}
+                    <p className="text-xs font-medium tabular-nums text-muted-ink">
+                      ${product.price} · {product.dimensions}
                     </p>
                   </div>
 
@@ -164,7 +187,7 @@ export function SearchModal({
                       onClose();
                       onAddToBag(product, product.defaultFinish);
                     }}
-                    className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-[4px] bg-forest px-3.5 text-[13px] font-semibold tracking-[0.02em] text-white transition-colors hover:bg-forest-hover"
+                    className="sf-btn sf-btn-primary shrink-0"
                   >
                     Add
                   </button>

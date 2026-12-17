@@ -10,12 +10,12 @@ const TRUST_ITEMS = [
   {
     icon: RotateCcw,
     title: '30-Day Risk-Free Trial',
-    note: 'Experience it in your own workspace',
+    note: 'Test every piece in your own workspace',
   },
   {
     icon: ShieldCheck,
     title: 'Lifetime Warranty',
-    note: 'Built to endure across every desk setup',
+    note: 'Structural coverage across every setup',
   },
 ];
 
@@ -24,23 +24,25 @@ export function TrustBadges() {
     <section
       id="guarantees"
       aria-label="Customer guarantees"
-      className="border-t border-border bg-surface/75 py-12 sm:py-14"
+      className="bg-canvas pb-[var(--space-section-sm)]"
     >
-      <div className="container-sf">
+      <div className="sf-frame">
         <Reveal>
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-border">
+          <div className="grid grid-cols-1 border-y border-line-subtle md:grid-cols-3 md:divide-x md:divide-line-subtle">
             {TRUST_ITEMS.map(({ icon: Icon, title, note }) => (
               <div
                 key={title}
-                className="flex flex-col items-center px-6 text-center"
+                className="flex items-start gap-[var(--space-3)] py-[var(--space-4)] md:px-[var(--space-4)] md:first:pl-0 md:last:pr-0"
               >
-                <span className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-canvas text-forest">
-                  <Icon className="h-5 w-5" strokeWidth={1.4} aria-hidden="true" />
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-line bg-strong text-primary">
+                  <Icon className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
                 </span>
-                <p className="mt-4 text-[15px] font-semibold tracking-[0.005em] text-ink">
-                  {title}
-                </p>
-                <p className="mt-1 text-[13.5px] text-muted">{note}</p>
+                <div>
+                  <p className="text-sm leading-[19.6px] font-medium tracking-[0.015em] text-primary uppercase">
+                    {title}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-ink">{note}</p>
+                </div>
               </div>
             ))}
           </div>

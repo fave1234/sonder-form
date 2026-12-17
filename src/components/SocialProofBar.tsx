@@ -1,44 +1,94 @@
+import { useState } from 'react';
+import { PRESS_ITEMS } from '../data/catalog';
 import { Reveal } from './Reveal';
 
+const LOGO_CLASSES: Record<string, string> = {
+  wired: 'text-md font-semibold tracking-[0.28em] uppercase',
+  'fast-company': 'text-md font-semibold tracking-[-0.02em] uppercase',
+  wallpaper: 'text-md font-semibold tracking-[-0.03em]',
+  gq: 'text-lg font-extrabold tracking-[0.04em] uppercase',
+  techcrunch: 'text-md font-bold tracking-[-0.04em]',
+};
+
 export function SocialProofBar() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const activeItem = PRESS_ITEMS[activeIndex];
+
   return (
     <section
       aria-label="Press mentions"
-      className="border-y border-border bg-canvas py-10 sm:py-12"
+      className="bg-canvas pb-[var(--space-section-md)]"
     >
-      <div className="container-sf">
+      <div className="sf-frame">
         <Reveal>
-          <p className="text-center text-[11px] font-semibold tracking-[0.18em] text-muted uppercase sm:text-[12px]">
-            FEATURED IN LEADING WORKSPACES
-          </p>
+          {/* Indented asymmetric editorial intro (Format Furniture "We work with the best") */}
+          <div className="grid grid-cols-1 gap-[var(--space-4)] lg:grid-cols-12">
+            <div className="lg:col-span-3 lg:col-start-3">
+              <h2 className="text-lg leading-[1.12] font-medium tracking-[-0.015em] text-primary uppercase">
+                Featured in
+                <br />
+                leading workspaces
+              </h2>
+            </div>
 
-          <ul className="mt-7 flex flex-wrap items-center justify-center gap-x-10 gap-y-6 text-ink/55 sm:gap-x-14 lg:justify-between lg:px-6">
-            <li className="transition-colors duration-200 hover:text-ink">
-              <span className="font-sans text-[18px] font-semibold tracking-[0.3em] uppercase select-none sm:text-[20px]">
-                WIRED
-              </span>
-            </li>
-            <li className="transition-colors duration-200 hover:text-ink">
-              <span className="font-editorial text-[20px] font-medium tracking-[-0.015em] uppercase select-none sm:text-[22px]">
-                Fast Company
-              </span>
-            </li>
-            <li className="transition-colors duration-200 hover:text-ink">
-              <span className="font-sans text-[20px] font-semibold tracking-[-0.03em] select-none sm:text-[22px]">
-                Wallpaper<span className="text-walnut/80">*</span>
-              </span>
-            </li>
-            <li className="transition-colors duration-200 hover:text-ink">
-              <span className="font-sans text-[23px] font-extrabold tracking-[0.05em] uppercase select-none sm:text-[26px]">
-                GQ
-              </span>
-            </li>
-            <li className="transition-colors duration-200 hover:text-ink">
-              <span className="font-sans text-[19px] font-bold tracking-[-0.035em] select-none sm:text-[21px]">
-                TechCrunch
-              </span>
-            </li>
-          </ul>
+            <div className="lg:col-span-4 lg:col-start-6">
+              <p className="text-sm leading-[19.6px] text-primary">
+                We collaborate with certified timber suppliers, precision CNC
+                mills, and industrial designers who pour decades of craft into
+                every component — recognized by leading design and technology
+                publications worldwide.
+              </p>
+            </div>
+          </div>
+
+          {/* Monochrome interactive press logo strip */}
+          <div className="mt-[var(--space-section-sm)] grid grid-cols-2 items-center gap-[var(--space-3)] sm:grid-cols-3 lg:grid-cols-5">
+            {PRESS_ITEMS.map((item, idx) => {
+              const active = idx === activeIndex;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveIndex(idx)}
+                  onMouseEnter={() => setActiveIndex(idx)}
+                  aria-pressed={active}
+                  className={`flex min-h-[56px] items-center justify-center px-[var(--space-2)] transition-colors duration-instant ${
+                    active
+                      ? 'text-primary'
+                      : 'text-muted-ink hover:text-primary'
+                  }`}
+                >
+                  <span className={LOGO_CLASSES[item.id]}>{item.name}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Thin hairline progress track */}
+          <div className="mt-[var(--space-4)]">
+            <div
+              aria-hidden="true"
+              className="relative h-px w-full overflow-hidden bg-line-subtle"
+            >
+              <div
+                style={{
+                  width: `${100 / PRESS_ITEMS.length}%`,
+                  transform: `translateX(${activeIndex * 100}%)`,
+                }}
+                className="h-px bg-line transition-transform duration-instant"
+              />
+            </div>
+
+            <p
+              aria-live="polite"
+              className="mt-[var(--space-2)] text-xs font-medium tracking-[0.02em] text-muted-ink"
+            >
+              <span className="font-semibold text-primary uppercase">
+                {activeItem.name}
+              </span>{' '}
+              — {activeItem.note}
+            </p>
+          </div>
         </Reveal>
       </div>
     </section>

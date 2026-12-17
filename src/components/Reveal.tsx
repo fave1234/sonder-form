@@ -35,8 +35,8 @@ export function Reveal({ children, className = '', delayMs = 0 }: RevealProps) {
         }
       },
       {
-        threshold: 0.06,
-        rootMargin: '0px 0px -24px 0px',
+        threshold: 0.05,
+        rootMargin: '0px 0px -16px 0px',
       },
     );
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Check, Star } from 'lucide-react';
+import { ArrowUpRight, Check, Star } from 'lucide-react';
 import {
+  ALL_PRODUCTS,
   BESTSELLERS,
   FINISHES,
   FINISH_ORDER,
@@ -9,18 +10,23 @@ import {
 } from '../data/catalog';
 import { Reveal } from './Reveal';
 
+type CategoryFilter = 'All' | 'Desk Shelves' | 'Accessories';
+
+const FILTERS: CategoryFilter[] = ['All', 'Desk Shelves', 'Accessories'];
+
 interface BestsellersGridProps {
   onAddToBag: (product: Product, finish: FinishId) => void;
   onQuickView: (product: Product, finish: FinishId) => void;
+  onOpenCatalog: () => void;
 }
 
-interface ProductCardProps {
+interface ProductPlateProps {
   product: Product;
   onAddToBag: (product: Product, finish: FinishId) => void;
   onQuickView: (product: Product, finish: FinishId) => void;
 }
 
-function ProductCard({ product, onAddToBag, onQuickView }: ProductCardProps) {
+function ProductPlate({ product, onAddToBag, onQuickView }: ProductPlateProps) {
   const [selectedFinish, setSelectedFinish] = useState<FinishId>(product.defaultFinish);
   const [justAdded, setJustAdded] = useState(false);
 
@@ -34,55 +40,85 @@ function ProductCard({ product, onAddToBag, onQuickView }: ProductCardProps) {
   };
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-[8px] border border-border bg-surface transition-shadow duration-300 hover:shadow-[0_14px_36px_rgba(27,26,23,0.06)]">
-      {/* Studio product image area */}
-      <div className="relative aspect-[4/5] overflow-hidden bg-studio">
+    <article className="group flex h-full flex-col">
+      {/* Sharp 0px full-bleed studio plate (Format Furniture 2x2 showcase style) */}
+      <div className="relative aspect-[10/11] overflow-hidden bg-strong">
         <button
           type="button"
           onClick={() => onQuickView(product, selectedFinish)}
           aria-label={`View details for ${product.name} in ${finish.label}`}
-          className="block h-full w-full text-left focus-visible:outline-offset-[-3px]"
+          className="block h-full w-full text-left"
         >
           <img
             src={imageSrc}
             alt={`${product.name} in ${finish.label}`}
-            width={926}
-            height={1152}
-            className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.045]"
+            width={1376}
+            height={1712}
+            className="h-full w-full object-cover object-center transition-transform duration-instant ease-out group-hover:scale-[1.03]"
           />
         </button>
 
-        {/* Add to Bag revealed smoothly on hover (always accessible on touch devices) */}
-        <div className="pointer-events-none absolute inset-x-3 bottom-3 transition-all duration-300 ease-out [@media(hover:hover)]:translate-y-2.5 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:translate-y-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:opacity-100">
+        {/* Bottom-flush Add to Bag bar revealed on hover/focus (always visible on touch devices) */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 transition-transform duration-instant [@media(hover:hover)]:translate-y-full [@media(hover:hover)]:group-focus-within:translate-y-0 [@media(hover:hover)]:group-hover:translate-y-0">
           <button
             type="button"
             onClick={handleAdd}
-            className={`pointer-events-auto flex min-h-11 w-full items-center justify-center gap-2 rounded-[4px] px-4 py-2.5 text-[14px] font-semibold tracking-[0.025em] text-white shadow-[0_6px_18px_rgba(27,26,23,0.18)] transition-colors duration-200 ${
-              justAdded
-                ? 'bg-walnut'
-                : 'bg-forest hover:bg-forest-hover active:bg-forest-hover'
+            className={`sf-btn pointer-events-auto w-full justify-between border-x-0 border-b-0 px-[var(--space-3)] ${
+              justAdded ? 'sf-btn-accent' : 'sf-btn-primary'
             }`}
           >
             {justAdded ? (
               <>
-                <Check className="h-4 w-4" strokeWidth={2.2} />
-                <span>Added to Bag</span>
+                <span className="inline-flex items-center gap-[var(--space-1)]">
+                  <Check className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
+                  Added to Bag
+                </span>
+                <span>{finish.label}</span>
               </>
             ) : (
-              <span>Add to Bag</span>
+              <>
+                <span>Add to Bag</span>
+                <span className="tabular-nums">${product.price}</span>
+              </>
             )}
           </button>
         </div>
       </div>
 
-      {/* Card body */}
-      <div className="flex flex-1 flex-col p-5">
-        {/* Material swatch dots */}
-        <div className="flex items-center justify-between gap-2">
+      {/* Flat typographic caption flush beneath image */}
+      <div className="mt-[var(--space-2)] flex flex-col gap-[var(--space-1)]">
+        <div className="flex items-baseline justify-between gap-[var(--space-2)]">
+          <h3 className="text-sm leading-[19.6px] font-medium tracking-[0.02em] text-primary uppercase">
+            <button
+              type="button"
+              onClick={() => onQuickView(product, selectedFinish)}
+              className="text-left transition-colors duration-instant hover:bg-accent"
+            >
+              {product.name}
+            </button>
+          </h3>
+          <p className="shrink-0 text-sm font-medium tabular-nums text-primary">
+            ${product.price}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-[var(--space-2)]">
+          {/* Finish metadata & rating */}
+          <p className="flex items-center gap-[var(--space-1)] text-xs text-muted-ink">
+            <span>{finish.label}</span>
+            <span aria-hidden="true">·</span>
+            <span className="inline-flex items-center gap-0.5 text-primary">
+              <Star className="h-2.5 w-2.5 fill-current" strokeWidth={1.5} aria-hidden="true" />
+              <span className="font-medium tabular-nums">{product.rating.toFixed(1)}</span>
+            </span>
+            <span>({product.reviewsCount} reviews)</span>
+          </p>
+
+          {/* Square material finish swatches */}
           <div
             role="radiogroup"
             aria-label={`${product.name} finish`}
-            className="-ml-2.5 flex items-center sm:-ml-1.5"
+            className="flex items-center"
           >
             {FINISH_ORDER.map((finishId) => {
               const option = FINISHES[finishId];
@@ -96,55 +132,20 @@ function ProductCard({ product, onAddToBag, onQuickView }: ProductCardProps) {
                   aria-label={option.label}
                   title={option.label}
                   onClick={() => setSelectedFinish(finishId)}
-                  className="flex h-11 w-10 items-center justify-center rounded-full focus-visible:outline-offset-[-4px] sm:h-8 sm:w-7"
+                  className="flex h-10 w-8 items-center justify-center sm:h-8 sm:w-6"
                 >
                   <span
-                    style={{ backgroundColor: option.swatchHex }}
-                    className={`h-4 w-4 rounded-full transition-all duration-150 ${
+                    style={{ backgroundColor: option.swatchToken }}
+                    className={`h-3.5 w-3.5 transition-transform duration-instant ${
                       isSelected
-                        ? 'ring-1 ring-ink ring-offset-2 ring-offset-surface'
-                        : 'border border-ink/15 hover:scale-110'
+                        ? 'scale-110 ring-1 ring-line ring-offset-2 ring-offset-canvas'
+                        : 'border border-line-subtle hover:scale-110'
                     }`}
                   />
                 </button>
               );
             })}
           </div>
-          <span className="text-[12.5px] font-medium text-muted">
-            {finish.label}
-          </span>
-        </div>
-
-        {/* Product title */}
-        <h3 className="font-editorial mt-2 text-[20px] leading-[1.28] font-medium tracking-[-0.01em] text-ink xl:text-[22px]">
-          <button
-            type="button"
-            onClick={() => onQuickView(product, selectedFinish)}
-            className="text-left transition-colors duration-200 hover:text-walnut"
-          >
-            {product.name}
-          </button>
-        </h3>
-
-        {/* Rating & price anchored to bottom baseline */}
-        <div className="mt-auto pt-4">
-          <div className="flex items-center gap-1.5 text-[13.5px] leading-none">
-            <Star
-              className="h-3.5 w-3.5 fill-walnut text-walnut"
-              strokeWidth={1.5}
-              aria-hidden="true"
-            />
-            <span className="font-semibold text-ink">
-              {product.rating.toFixed(1)}
-            </span>
-            <span className="text-muted">
-              ({product.reviewsCount} reviews)
-            </span>
-          </div>
-
-          <p className="mt-2.5 text-[16px] font-semibold tracking-[0.01em] text-ink">
-            ${product.price}
-          </p>
         </div>
       </div>
     </article>
@@ -154,39 +155,85 @@ function ProductCard({ product, onAddToBag, onQuickView }: ProductCardProps) {
 export function BestsellersGrid({
   onAddToBag,
   onQuickView,
+  onOpenCatalog,
 }: BestsellersGridProps) {
+  const [filter, setFilter] = useState<CategoryFilter>('All');
+
+  const visibleProducts =
+    filter === 'All'
+      ? BESTSELLERS
+      : BESTSELLERS.filter((item) => item.category === filter);
+
   return (
     <section
       id="bestsellers"
-      className="border-t border-border/70 bg-canvas py-20 sm:py-24 lg:py-28"
+      className="bg-canvas pb-[var(--space-section-md)] lg:pb-[var(--space-section-lg)]"
     >
-      <div className="container-sf">
+      <div className="sf-frame">
         <Reveal>
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <p className="text-[12px] font-semibold tracking-[0.16em] text-walnut uppercase">
-                THE COLLECTION
-              </p>
-              <h2 className="font-editorial mt-2.5 text-[32px] leading-[1.15] font-medium tracking-[-0.02em] text-ink sm:text-[36px] lg:text-[40px] lg:leading-[1.14]">
-                Bestsellers
-              </h2>
+          <div className="flex flex-col justify-between gap-[var(--space-3)] sm:flex-row sm:items-end">
+            <h2 className="text-lg leading-[1.12] font-medium tracking-[-0.015em] text-primary uppercase">
+              Objects we are
+              <br />
+              proud of
+            </h2>
+
+            {/* Category filter strip */}
+            <div
+              role="group"
+              aria-label="Filter collection by category"
+              className="flex flex-wrap items-center gap-[var(--space-1)]"
+            >
+              {FILTERS.map((cat) => {
+                const active = cat === filter;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setFilter(cat)}
+                    className={`min-h-11 border px-[var(--space-2)] text-xs font-semibold tracking-[0.06em] uppercase transition-colors duration-instant ${
+                      active
+                        ? 'border-line bg-accent text-primary'
+                        : 'border-line-subtle bg-transparent text-primary hover:border-line hover:bg-strong'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                );
+              })}
             </div>
-            <p className="max-w-[340px] text-[14px] leading-[1.6] text-muted sm:text-right">
-              Foundational pieces crafted to integrate seamlessly across every finish.
-            </p>
           </div>
         </Reveal>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 sm:mt-12 sm:grid-cols-2 lg:grid-cols-4">
-          {BESTSELLERS.map((product, index) => (
-            <Reveal key={product.id} delayMs={index * 70} className="h-full">
-              <ProductCard
+        {/* Oversized 2x2 architectural showcase grid */}
+        <div
+          id="desk-shelves"
+          className="mt-[var(--space-6)] grid grid-cols-1 gap-x-[var(--space-3)] gap-y-[var(--space-8)] md:grid-cols-2 lg:mt-[var(--space-7)] lg:gap-y-[calc(var(--space-8)*1.5)]"
+        >
+          {visibleProducts.map((product, index) => (
+            <Reveal key={product.id} delayMs={index * 60}>
+              <ProductPlate
                 product={product}
                 onAddToBag={onAddToBag}
                 onQuickView={onQuickView}
               />
             </Reveal>
           ))}
+        </div>
+
+        {/* Right-column aligned index CTA (Format Furniture alignment) */}
+        <div className="mt-[var(--space-8)] grid grid-cols-1 gap-[var(--space-3)] md:grid-cols-2">
+          <div className="md:col-start-2">
+            <button
+              type="button"
+              onClick={onOpenCatalog}
+              className="sf-link-underline"
+            >
+              <span>View all our products ({ALL_PRODUCTS.length})</span>
+              <ArrowUpRight className="h-3 w-3" strokeWidth={1.8} aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </div>
     </section>

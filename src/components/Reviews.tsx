@@ -1,4 +1,4 @@
-import { Check, Star } from 'lucide-react';
+import { ArrowUpRight, Star } from 'lucide-react';
 import { REVIEWS } from '../data/catalog';
 import { Reveal } from './Reveal';
 
@@ -6,60 +6,79 @@ export function Reviews() {
   return (
     <section
       id="reviews"
-      className="border-t border-border/70 bg-canvas py-20 sm:py-24 lg:py-28"
+      className="bg-canvas pb-[var(--space-section-md)] lg:pb-[var(--space-section-lg)]"
     >
-      <div className="container-sf">
+      <div className="sf-frame">
         <Reveal>
-          <div className="mx-auto max-w-[580px] text-center">
-            <p className="text-[12px] font-semibold tracking-[0.16em] text-walnut uppercase">
-              FROM THE STUDIO LEDGER
-            </p>
-            <h2 className="font-editorial mt-2.5 text-[32px] leading-[1.15] font-medium tracking-[-0.02em] text-ink sm:text-[36px] lg:text-[40px] lg:leading-[1.14]">
-              Trusted in quiet workspaces.
-            </h2>
-          </div>
+          <h2 className="text-lg leading-[1.12] font-medium tracking-[-0.015em] text-primary uppercase">
+            Sonder Stories
+          </h2>
         </Reveal>
 
-        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className="mt-[var(--space-6)] grid grid-cols-1 gap-x-[var(--space-3)] gap-y-[var(--space-8)] md:grid-cols-3">
           {REVIEWS.map((review, index) => (
-            <Reveal key={review.id} delayMs={index * 80} className="h-full">
-              <figure className="flex h-full flex-col justify-between rounded-[8px] border border-border bg-surface p-7 sm:p-8">
+            <Reveal key={review.id} delayMs={index * 70} className="h-full">
+              <figure className="group flex h-full flex-col justify-between">
                 <div>
-                  <div
-                    className="flex items-center gap-1"
-                    aria-label="5 out of 5 stars"
-                  >
-                    {Array.from({ length: 5 }).map((_, starIdx) => (
-                      <Star
-                        key={starIdx}
-                        className="h-4 w-4 fill-walnut text-walnut"
-                        strokeWidth={1.5}
-                        aria-hidden="true"
-                      />
-                    ))}
+                  {/* Sharp 0px square editorial image */}
+                  <div className="aspect-square overflow-hidden bg-strong">
+                    <img
+                      src={review.image}
+                      alt={review.imageAlt}
+                      width={1024}
+                      height={1024}
+                      className="h-full w-full object-cover object-center transition-transform duration-instant ease-out group-hover:scale-[1.03]"
+                    />
                   </div>
 
-                  <blockquote className="mt-5 text-[15.5px] leading-[1.7] text-ink">
+                  {/* Uppercase title + rating */}
+                  <div className="mt-[var(--space-2)] flex items-start justify-between gap-[var(--space-2)]">
+                    <h3 className="text-sm leading-[19.6px] font-medium tracking-[0.015em] text-primary uppercase">
+                      {review.headline}
+                    </h3>
+                    <div
+                      className="mt-1 flex shrink-0 items-center gap-0.5 text-primary"
+                      aria-label="5 out of 5 stars"
+                    >
+                      {Array.from({ length: 5 }).map((_, starIdx) => (
+                        <Star
+                          key={starIdx}
+                          className="h-2.5 w-2.5 fill-current"
+                          strokeWidth={1.5}
+                          aria-hidden="true"
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  <blockquote className="mt-[var(--space-1)] text-sm leading-[19.6px] text-muted-ink">
                     &ldquo;{review.quote}&rdquo;
                   </blockquote>
                 </div>
 
-                <figcaption className="mt-7 border-t border-border/80 pt-5">
-                  <p className="font-editorial text-[18px] font-medium text-ink">
-                    {review.author}
-                  </p>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
-                    <span className="inline-flex items-center gap-1 font-medium text-forest">
-                      <Check className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
-                      Verified Buyer
-                    </span>
-                    <span aria-hidden="true" className="text-border">•</span>
-                    <span>{review.product}</span>
+                {/* Bottom tag bar (Format Stories motif) */}
+                <figcaption className="mt-[var(--space-3)] flex flex-wrap items-center justify-between gap-[var(--space-2)] border-t border-line-subtle pt-[var(--space-2)]">
+                  <div className="flex flex-wrap items-center gap-[var(--space-1)]">
+                    <span className="sf-tag sf-tag-accent">Verified Buyer</span>
+                    <span className="sf-tag sf-tag-neutral">{review.city}</span>
                   </div>
+                  <span className="text-xs font-medium text-muted-ink">
+                    By {review.author}
+                  </span>
                 </figcaption>
               </figure>
             </Reveal>
           ))}
+        </div>
+
+        {/* Third-column aligned CTA (Format Furniture alignment) */}
+        <div className="mt-[var(--space-8)] grid grid-cols-1 gap-[var(--space-3)] md:grid-cols-3">
+          <div className="md:col-start-3">
+            <a href="#bestsellers" className="sf-link-underline">
+              <span>Shop Featured Pieces</span>
+              <ArrowUpRight className="h-3 w-3" strokeWidth={1.8} aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </div>
     </section>
