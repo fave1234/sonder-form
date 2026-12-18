@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowUpRight, Check, Star } from 'lucide-react';
 import {
   FEATURED_PRODUCTS,
@@ -7,6 +7,7 @@ import {
   type FinishId,
   type Product,
 } from '../data/catalog';
+import { syncParallax } from '../lib/scroll';
 import { formatPrice } from '../lib/store';
 import { FinishPicker } from './FinishPicker';
 
@@ -21,10 +22,12 @@ interface ProductGridProps {
 
 function ProductPlate({
   product,
+  columnClass,
   onAdd,
   onInspect,
 }: {
   product: Product;
+  columnClass: string;
   onAdd: (productId: string, finish: FinishId) => void;
   onInspect: (product: Product, finish: FinishId) => void;
 }) {
@@ -38,7 +41,8 @@ function ProductPlate({
   };
 
   return (
-    <article className="group flex flex-col">
+    <div data-parallax={columnClass ? 'view' : undefined}>
+      <article className={`group flex flex-col ${columnClass}`}>
       <div className="relative overflow-hidden bg-strong">
         <button
           type="button"
@@ -102,12 +106,18 @@ function ProductPlate({
           onChange={setFinish}
         />
       </div>
-    </article>
+      </article>
+    </div>
   );
 }
 
 export function ProductGrid({ onAdd, onInspect, onOpenSearch }: ProductGridProps) {
   const [filter, setFilter] = useState<Filter>('All');
+
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => syncParallax());
+    return () => window.cancelAnimationFrame(id);
+  }, [filter]);
 
   const items =
     filter === 'All'
@@ -117,45 +127,48 @@ export function ProductGrid({ onAdd, onInspect, onOpenSearch }: ProductGridProps
   return (
     <section id="objects" aria-label="Objects" className="py-[var(--band-md)]">
       <div className="frame">
-        <div className="flex flex-wrap items-end justify-between gap-[var(--space-3)]">
-          <h2 className="text-lg leading-[1.12] font-medium tracking-[-0.015em] uppercase">
-            Objects
-          </h2>
+        <div data-parallax="enter">
+          <div className="px-rise flex flex-wrap items-end justify-between gap-[var(--space-3)]">
+            <h2 className="text-lg leading-[1.12] font-medium tracking-[-0.015em] uppercase">
+              Objects
+            </h2>
 
-          <div role="group" aria-label="Filter objects" className="flex gap-[var(--space-1)]">
-            {FILTERS.map((category) => {
-              const active = category === filter;
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setFilter(category)}
-                  className={`min-h-11 border px-[var(--space-2)] text-xs font-semibold tracking-[0.06em] uppercase transition-colors duration-instant ${
-                    active
-                      ? 'border-line bg-accent text-ink'
-                      : 'border-line-subtle bg-transparent text-ink hover:border-line hover:bg-strong'
-                  }`}
-                >
-                  {category}
-                </button>
-              );
-            })}
+            <div role="group" aria-label="Filter objects" className="flex gap-[var(--space-1)]">
+              {FILTERS.map((category) => {
+                const active = category === filter;
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setFilter(category)}
+                    className={`min-h-11 border px-[var(--space-2)] text-xs font-semibold tracking-[0.06em] uppercase transition-colors duration-instant ${
+                      active
+                        ? 'border-line bg-accent text-ink'
+                        : 'border-line-subtle bg-transparent text-ink hover:border-line hover:bg-strong'
+                    }`}
+                  >
+                    {category}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
         <div className="mt-[var(--space-6)] grid grid-cols-1 gap-x-[var(--space-3)] gap-y-[var(--space-8)] md:grid-cols-2 lg:gap-y-[calc(var(--space-8)*1.5)]">
-          {items.map((product) => (
+          {items.map((product, index) => (
             <ProductPlate
               key={product.id}
               product={product}
+              columnClass={items.length > 1 ? (index % 2 === 0 ? 'px-col-a' : 'px-col-b') : ''}
               onAdd={onAdd}
               onInspect={onInspect}
             />
           ))}
         </div>
 
-        <div className="mt-[var(--space-8)] grid grid-cols-1 gap-[var(--space-3)] md:grid-cols-2">
+        <div className="mt-[calc(var(--space-8)*1.5)] grid grid-cols-1 gap-[var(--space-3)] md:grid-cols-2">
           <div className="md:col-start-2">
             <button type="button" onClick={onOpenSearch} className="link-line">
               All {PRODUCTS.length} objects

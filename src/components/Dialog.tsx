@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { setScrollLocked } from '../lib/scroll';
 
 interface DialogProps {
   open: boolean;
@@ -33,6 +34,7 @@ export function Dialog({
     const previous = document.activeElement as HTMLElement | null;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    setScrollLocked(true);
 
     // Move focus inside only if a child hasn't already claimed it (e.g. search input).
     const frame = window.requestAnimationFrame(() => {
@@ -55,6 +57,7 @@ export function Dialog({
     return () => {
       window.cancelAnimationFrame(frame);
       document.body.style.overflow = prevOverflow;
+      setScrollLocked(false);
       window.removeEventListener('keydown', handleKey);
       previous?.focus();
     };
@@ -67,6 +70,7 @@ export function Dialog({
       role="dialog"
       aria-modal="true"
       aria-label={label}
+      data-lenis-prevent
       className={`fixed inset-0 z-50 flex ${WRAP[align]}`}
     >
       <div

@@ -22,7 +22,7 @@ export function Footer({ onOpenSearch, onOpenAccount }: FooterProps) {
   };
 
   return (
-    <footer className="w-full overflow-hidden bg-strong text-ink">
+    <footer data-parallax="enter" className="w-full overflow-hidden bg-strong text-ink">
       <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between">
         <div className="frame flex-1 pt-[var(--space-6)] pb-[var(--space-4)] lg:pt-[var(--space-7)]">
           <div className="grid grid-cols-2 gap-[var(--space-6)] md:grid-cols-12">
@@ -130,7 +130,7 @@ export function Footer({ onOpenSearch, onOpenAccount }: FooterProps) {
         {/* Flush top-right accent tile */}
         <a
           href="mailto:studio@sonderform.com"
-          className="group flex min-h-[96px] w-full shrink-0 items-center justify-between bg-accent p-[var(--space-4)] text-ink transition-colors duration-instant hover:bg-ink hover:text-accent lg:h-[164px] lg:w-[164px] lg:flex-col lg:items-stretch"
+          className="px-tile-drop group flex min-h-[96px] w-full shrink-0 items-center justify-between bg-accent p-[var(--space-4)] text-ink transition-colors duration-instant hover:bg-ink hover:text-accent lg:h-[164px] lg:w-[164px] lg:flex-col lg:items-stretch"
         >
           <span className="order-2 flex justify-end lg:order-1">
             <ArrowUpRight
@@ -150,7 +150,7 @@ export function Footer({ onOpenSearch, onOpenAccount }: FooterProps) {
       </div>
 
       <div className="frame overflow-hidden pt-[var(--space-3)] pb-[var(--space-2)]">
-        <p aria-hidden="true" className="wordmark-footer whitespace-nowrap">
+        <p aria-hidden="true" className="wordmark-footer px-wordmark-rise whitespace-nowrap">
           sonder form
         </p>
       </div>

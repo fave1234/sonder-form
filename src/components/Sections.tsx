@@ -1,24 +1,37 @@
 import { ArrowUpRight, Leaf, Play, RotateCcw, ShieldCheck, Star } from 'lucide-react';
 import { PRESS, STORIES } from '../data/catalog';
+import { scrollToTop } from '../lib/scroll';
 
 export function Hero({ onOpenFilm }: { onOpenFilm: () => void }) {
   return (
     <section
-      id="top"
       aria-label="Sonder Form"
-      className="on-dark relative h-[calc(100svh-56px)] min-h-[500px] max-h-[820px] w-full overflow-hidden bg-base"
+      data-parallax="hero"
+      onFocus={(event) => {
+        if (
+          window.scrollY > 0 &&
+          event.target instanceof HTMLElement &&
+          event.target.matches(':focus-visible')
+        ) {
+          scrollToTop();
+        }
+      }}
+      className="hero-curtain on-dark relative h-[calc(100svh-56px)] min-h-[420px] max-h-[820px] w-full overflow-hidden bg-base"
     >
-      <img
-        src="/images/hero-dark-desk.jpg"
-        alt="Dark smoked walnut workspace alcove with a stone desk, display, keyboard, walnut shelf, and MagSafe dock"
-        width={2048}
-        height={1152}
-        className="h-full w-full object-cover object-center"
-      />
+      <div className="px-hero-media h-full w-full">
+        <img
+          src="/images/hero-dark-desk.jpg"
+          alt="Dark smoked walnut workspace alcove with a stone desk, display, keyboard, walnut shelf, and MagSafe dock"
+          width={2048}
+          height={1152}
+          className="h-full w-full object-cover object-center"
+        />
+      </div>
       <div aria-hidden="true" className="hero-scrim pointer-events-none absolute inset-0" />
+      <div aria-hidden="true" className="px-hero-veil pointer-events-none absolute inset-0 bg-base opacity-0" />
 
       <div className="absolute inset-0 z-10">
-        <div className="frame flex h-full flex-col justify-between py-[var(--space-4)] sm:py-[var(--space-7)]">
+        <div className="frame px-hero-copy flex h-full flex-col justify-between py-[var(--space-4)] sm:py-[var(--space-7)]">
           <h1 className="max-w-[400px] pr-[var(--band-sm)] text-[36px] leading-[0.98] font-medium tracking-[-0.025em] text-inverse uppercase sm:text-xl">
             Modular
             <br />
@@ -46,7 +59,7 @@ export function Hero({ onOpenFilm }: { onOpenFilm: () => void }) {
 
         <span
           aria-hidden="true"
-          className="wordmark-vertical pointer-events-none absolute right-[var(--space-2)] bottom-[var(--space-3)] sm:right-[var(--space-4)]"
+          className="wordmark-vertical px-hero-wordmark pointer-events-none absolute right-[var(--space-2)] bottom-[var(--space-3)] sm:right-[var(--space-4)]"
         >
           sonder
         </span>
@@ -64,34 +77,40 @@ export function Stories() {
         </h2>
 
         <div className="mt-[var(--space-6)] grid grid-cols-1 gap-x-[var(--space-3)] gap-y-[var(--space-8)] md:grid-cols-3">
-          {STORIES.map((story) => (
-            <figure key={story.id} className="group flex flex-col justify-between">
-              <div>
-                <div className="aspect-square overflow-hidden bg-strong">
-                  <img
-                    src={story.image}
-                    alt={story.alt}
-                    width={1024}
-                    height={1024}
-                    className="h-full w-full object-cover transition-transform duration-instant group-hover:scale-[1.03]"
-                  />
+          {STORIES.map((story, index) => (
+            <div key={story.id} data-parallax="view" className="flex">
+              <figure
+                className={`group flex flex-1 flex-col justify-between ${index === 1 ? 'px-col-mid' : ''}`}
+              >
+                <div>
+                  <div className="relative aspect-square overflow-hidden bg-strong">
+                    <div className="px-frame px-frame-sm">
+                      <img
+                        src={story.image}
+                        alt={story.alt}
+                        width={1024}
+                        height={1024}
+                        className="h-full w-full object-cover transition-transform duration-instant group-hover:scale-[1.03]"
+                      />
+                    </div>
+                  </div>
+                  <blockquote className="mt-[var(--space-3)] text-sm text-ink">
+                    &ldquo;{story.quote}&rdquo;
+                  </blockquote>
                 </div>
-                <blockquote className="mt-[var(--space-3)] text-sm text-ink">
-                  &ldquo;{story.quote}&rdquo;
-                </blockquote>
-              </div>
 
-              <figcaption className="mt-[var(--space-2)] flex items-center justify-between gap-[var(--space-2)] border-t border-line-subtle pt-[var(--space-2)] text-xs text-muted">
-                <span>
-                  {story.author}, {story.city}
-                </span>
-                <span className="flex items-center gap-0.5 text-ink" aria-label="5 out of 5 stars">
-                  {[0, 1, 2, 3, 4].map((n) => (
-                    <Star key={n} className="h-2.5 w-2.5 fill-current" strokeWidth={1.5} aria-hidden="true" />
-                  ))}
-                </span>
-              </figcaption>
-            </figure>
+                <figcaption className="mt-[var(--space-2)] flex items-center justify-between gap-[var(--space-2)] border-t border-line-subtle pt-[var(--space-2)] text-xs text-muted">
+                  <span>
+                    {story.author}, {story.city}
+                  </span>
+                  <span className="flex items-center gap-0.5 text-ink" aria-label="5 out of 5 stars">
+                    {[0, 1, 2, 3, 4].map((n) => (
+                      <Star key={n} className="h-2.5 w-2.5 fill-current" strokeWidth={1.5} aria-hidden="true" />
+                    ))}
+                  </span>
+                </figcaption>
+              </figure>
+            </div>
           ))}
         </div>
       </div>
@@ -157,16 +176,18 @@ const STATS = [
 
 export function Materials({ onOpenSearch }: { onOpenSearch: () => void }) {
   return (
-    <section id="craft" aria-label="Materials" className="w-full bg-base">
+    <section id="craft" aria-label="Materials" data-parallax="view" className="w-full overflow-hidden bg-base">
       <div className="grid grid-cols-1 lg:grid-cols-2">
-        <div className="min-h-[340px] overflow-hidden bg-strong lg:min-h-[540px]">
-          <img
-            src="/images/craftsmanship-detail.jpg"
-            alt="Oiled American walnut wood grain joined flush to a CNC-milled charcoal aluminum leg bracket"
-            width={1376}
-            height={1712}
-            className="h-full w-full object-cover"
-          />
+        <div className="relative min-h-[340px] overflow-hidden bg-strong lg:min-h-[540px]">
+          <div className="px-frame px-frame-lg">
+            <img
+              src="/images/craftsmanship-detail.jpg"
+              alt="Oiled American walnut wood grain joined flush to a CNC-milled charcoal aluminum leg bracket"
+              width={1376}
+              height={1712}
+              className="h-full w-full object-cover"
+            />
+          </div>
         </div>
 
         <div className="on-dark flex flex-col justify-between bg-base p-[var(--space-4)] text-inverse sm:p-[var(--space-7)] lg:p-[var(--band-sm)]">
@@ -177,7 +198,7 @@ export function Materials({ onOpenSearch }: { onOpenSearch: () => void }) {
             </button>
           </div>
 
-          <div className="mt-[var(--band-sm)]">
+          <div className="px-copy mt-[var(--band-sm)]">
             <h2 className="text-lg leading-[1.12] font-medium tracking-[-0.015em] uppercase">
               Materials
             </h2>
