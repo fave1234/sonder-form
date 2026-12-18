@@ -72,6 +72,39 @@ describe('cart store helpers', () => {
   });
 });
 
+describe('scroll & parallax math', () => {
+  it('computes clamped progress across hero, viewport, enter, and document bounds', async () => {
+    const scroll = await vite.ssrLoadModule('/src/lib/scroll.ts');
+
+    assert.equal(scroll.heroProgress(-50, 800), 0);
+    assert.equal(scroll.heroProgress(0, 800), 0);
+    assert.equal(scroll.heroProgress(400, 800), 0.5);
+    assert.equal(scroll.heroProgress(1200, 800), 1);
+    assert.equal(scroll.heroProgress(100, 0), 0);
+
+    // Entering bottom (-1), centered (0), exiting top (+1)
+    assert.equal(scroll.viewProgress(1000, 400, 1000), -1);
+    assert.equal(scroll.viewProgress(300, 400, 1000), 0);
+    assert.equal(scroll.viewProgress(-400, 400, 1000), 1);
+
+    // Enter progress starts at 0, settles to 1, and forces 1 at page end
+    assert.equal(scroll.enterProgress(1000, 500, 1000, false), 0);
+    assert.equal(scroll.enterProgress(750, 500, 1000, false), 0.5);
+    assert.equal(scroll.enterProgress(500, 500, 1000, false), 1);
+    assert.equal(scroll.enterProgress(950, 500, 1000, true), 1);
+
+    assert.equal(scroll.pageProgress(0, 4000), 0);
+    assert.equal(scroll.pageProgress(2000, 4000), 0.5);
+    assert.equal(scroll.pageProgress(5000, 4000), 1);
+    assert.equal(scroll.pageProgress(100, 0), 0);
+
+    // SSR no-op safety when window is undefined
+    assert.doesNotThrow(() => scroll.syncParallax(0));
+    assert.doesNotThrow(() => scroll.setScrollLocked(true));
+    assert.doesNotThrow(() => scroll.initScrollMotion()());
+  });
+});
+
 describe('catalog & assets', () => {
   it('has unique product IDs, dedicated images for every finish, valid pins, and no unused images', async () => {
     const { PRODUCTS, SYSTEM_PINS, STORIES, FILM_FRAMES, productImage } =
@@ -128,6 +161,7 @@ describe('design tokens & source hygiene', () => {
       ['tomato-grotesk'], ['schibsted grotesk variable'],
       ['19.6px'], ['6.4px'], ['12.8px'], ['22.4px'], ['27px'], ['28.8px'], ['32px'], ['33.6px'],
       ['300ms', '.3s'], ['focus-visible'], ['prefers-reduced-motion'],
+      ['hero-curtain'], ['px-hero-media'], ['px-stage'], ['px-wordmark-rise'], ['scroll-progress'],
     ]) {
       assert.ok(alts.some((t) => css.includes(t)), `missing CSS token ${alts.join(' / ')}`);
     }
@@ -175,9 +209,17 @@ describe('SSR rendering & overlays', () => {
       '30-day home trial',
       'Lifetime warranty',
       'mailto:studio@sonderform.com',
+      'data-parallax="hero"',
+      'data-parallax="view"',
+      'data-parallax="enter"',
+      'hero-curtain',
+      'scroll-progress',
     ]) {
       assert.ok(html.includes(expected), `missing expected copy: ${expected}`);
     }
+    // #top must stay on the non-sticky root wrapper, not inside the sticky hero section
+    assert.equal((html.match(/id="top"/g) ?? []).length, 1);
+    assert.doesNotMatch(html, /id="top"[^>]*hero-curtain|hero-curtain[^>]*id="top"/);
   });
 
   it('renders all 5 overlays in open state with accurate initial finish', async () => {
@@ -201,6 +243,7 @@ describe('SSR rendering & overlays', () => {
     );
     assert.match(cartHtml, /Free shipping/);
     assert.match(cartHtml, /\$280/);
+    assert.match(cartHtml, /data-lenis-prevent/);
 
     const searchHtml = renderToStaticMarkup(
       React.createElement(SearchDialog, { open: true, onClose: noop, onInspect: noop, onAdd: noop }),

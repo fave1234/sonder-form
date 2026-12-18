@@ -16,6 +16,7 @@ npm run preview  # Serve dist/ locally on 0.0.0.0:4173
 - `src/index.css` — All semantic tokens (colors, typography, spacing, motion) and flat sharp UI primitives. Never place raw hex values in `.ts`/`.tsx` files.
 - `src/data/catalog.ts` — Single source of truth for products, finishes, system callout pins, stories, press names, and film frames.
 - `src/lib/store.ts` — Pure cart helpers, `localStorage` persistence, currency formatting, and email validation.
+- `src/lib/scroll.ts` — Smooth wheel scrolling (Lenis, native touch untouched) and scroll-linked `--p` / `--page-p` parallax tracking; disabled under `prefers-reduced-motion: reduce` and paused while a `Dialog` is open.
 - `src/App.tsx` — Page composition, persisted cart state, global search shortcut (`⌘K` / `Ctrl+K` / `/`), and a single discriminated-union `Overlay` state so at most one modal or drawer is open at a time.
 - `src/components/Dialog.tsx` — Shared accessible modal/drawer handling `Escape`, backdrop click, body scroll lock, and focus restoration.
 - `src/components/FinishPicker.tsx` — Shared `radiogroup` finish selector (`swatch` and `chip` variants).

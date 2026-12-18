@@ -50,6 +50,9 @@ export function Navbar({
           stuck ? 'nav-stuck' : ''
         }`}
       >
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-line">
+          <div className="scroll-progress h-full w-full bg-accent" />
+        </div>
         <nav aria-label="Primary" className="frame flex min-h-[56px] items-center justify-between gap-[var(--space-3)]">
           <div className="flex items-center gap-[var(--space-1)]">
             <button

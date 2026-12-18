@@ -19,6 +19,7 @@ import {
   stepCartQty,
   type CartItem,
 } from './lib/store';
+import { initScrollMotion } from './lib/scroll';
 
 type Overlay =
   | { kind: 'none' }
@@ -36,6 +37,7 @@ export function App() {
   const [overlay, setOverlay] = useState<Overlay>(NONE);
 
   useEffect(() => saveCart(items), [items]);
+  useEffect(() => initScrollMotion(), []);
 
   // Global search shortcut (Cmd/Ctrl+K or '/' when not typing in a field).
   useEffect(() => {
@@ -78,33 +80,35 @@ export function App() {
   const { count } = cartTotals(items);
 
   return (
-    <div className="min-h-screen bg-canvas text-ink">
+    <div id="top" className="min-h-screen bg-canvas text-ink">
       <a href="#main" className="skip-link">
         Skip to content
       </a>
 
       <Hero onOpenFilm={openFilm} />
 
-      <Navbar
-        cartCount={count}
-        menuOpen={overlay.kind === 'menu'}
-        onOpenMenu={openMenu}
-        onCloseMenu={close}
-        onOpenSearch={openSearch}
-        onOpenAccount={openAccount}
-        onOpenCart={openCart}
-      />
+      <div className="relative z-10 bg-canvas">
+        <Navbar
+          cartCount={count}
+          menuOpen={overlay.kind === 'menu'}
+          onOpenMenu={openMenu}
+          onCloseMenu={close}
+          onOpenSearch={openSearch}
+          onOpenAccount={openAccount}
+          onOpenCart={openCart}
+        />
 
-      <main id="main">
-        <ProductGrid onAdd={handleAdd} onInspect={inspect} onOpenSearch={openSearch} />
-        <Ecosystem />
-        <Stories />
-        <PressRow />
-        <Guarantees />
-        <Materials onOpenSearch={openSearch} />
-      </main>
+        <main id="main">
+          <ProductGrid onAdd={handleAdd} onInspect={inspect} onOpenSearch={openSearch} />
+          <Ecosystem />
+          <Stories />
+          <PressRow />
+          <Guarantees />
+          <Materials onOpenSearch={openSearch} />
+        </main>
 
-      <Footer onOpenSearch={openSearch} onOpenAccount={openAccount} />
+        <Footer onOpenSearch={openSearch} onOpenAccount={openAccount} />
+      </div>
 
       <CartDrawer
         open={overlay.kind === 'cart'}
