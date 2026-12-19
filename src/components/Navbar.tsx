@@ -50,7 +50,7 @@ export function Navbar({
           stuck ? 'nav-stuck' : ''
         }`}
       >
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-line">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-line-subtle">
           <div className="scroll-progress h-full w-full bg-accent" />
         </div>
         <nav aria-label="Primary" className="frame flex min-h-[56px] items-center justify-between gap-[var(--space-3)]">
@@ -60,14 +60,14 @@ export function Navbar({
               onClick={onOpenMenu}
               aria-label="Open menu"
               aria-expanded={menuOpen}
-              className="-ml-[var(--space-1)] inline-flex min-h-11 min-w-11 items-center justify-center transition-colors duration-instant hover:bg-accent lg:hidden"
+              className="-ml-[var(--space-1)] inline-flex min-h-11 min-w-11 items-center justify-center transition-colors duration-instant hover:bg-strong lg:hidden"
             >
               <Menu className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
             </button>
 
             <a
               href="#top"
-              className="px-[var(--space-1)] py-[var(--space-1)] text-sm font-semibold tracking-[-0.03em] transition-colors duration-instant hover:bg-accent"
+              className="inline-flex min-h-11 items-center px-[var(--space-1)] py-[var(--space-1)] text-sm font-semibold tracking-[-0.03em] transition-colors duration-instant hover:bg-strong"
             >
               sonder form
             </a>
@@ -79,7 +79,7 @@ export function Navbar({
                 <li key={link.href}>
                   <a
                     href={link.href}
-                    className="inline-flex min-h-11 items-center px-[var(--space-1)] text-sm transition-colors duration-instant hover:bg-accent"
+                    className="inline-flex min-h-11 items-center px-[var(--space-1)] text-sm transition-colors duration-instant hover:bg-strong"
                   >
                     {link.label}
                   </a>
@@ -92,7 +92,7 @@ export function Navbar({
                 type="button"
                 onClick={onOpenSearch}
                 aria-label="Search catalog"
-                className="inline-flex min-h-11 min-w-11 items-center justify-center transition-colors duration-instant hover:bg-accent"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center transition-colors duration-instant hover:bg-strong"
               >
                 <Search className="h-[17px] w-[17px]" strokeWidth={1.6} aria-hidden="true" />
               </button>
@@ -101,7 +101,7 @@ export function Navbar({
                 type="button"
                 onClick={onOpenAccount}
                 aria-label="Sign in"
-                className="hidden min-h-11 min-w-11 items-center justify-center transition-colors duration-instant hover:bg-accent sm:inline-flex"
+                className="hidden min-h-11 min-w-11 items-center justify-center transition-colors duration-instant hover:bg-strong sm:inline-flex"
               >
                 <User className="h-[17px] w-[17px]" strokeWidth={1.6} aria-hidden="true" />
               </button>
@@ -110,13 +110,13 @@ export function Navbar({
                 type="button"
                 onClick={onOpenCart}
                 aria-label={`Bag, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`}
-                className="inline-flex min-h-11 items-center gap-[var(--space-1)] px-[var(--space-2)] text-sm font-medium transition-colors duration-instant hover:bg-accent"
+                className="inline-flex min-h-11 items-center gap-[var(--space-1)] px-[var(--space-2)] text-sm font-medium transition-colors duration-instant hover:bg-strong"
               >
                 <span>Bag</span>
                 <span
                   aria-live="polite"
                   className={`inline-flex h-5 min-w-5 items-center justify-center border px-1 text-xs font-semibold tabular-nums ${
-                    cartCount > 0 ? 'border-line bg-accent' : 'border-line-subtle bg-strong'
+                    cartCount > 0 ? 'border-line bg-accent text-inverse' : 'border-line-subtle bg-strong'
                   }`}
                 >
                   {cartCount}
@@ -135,7 +135,7 @@ export function Navbar({
               type="button"
               onClick={onCloseMenu}
               aria-label="Close menu"
-              className="-mr-[var(--space-1)] inline-flex min-h-11 min-w-11 items-center justify-center hover:bg-accent"
+              className="-mr-[var(--space-1)] inline-flex min-h-11 min-w-11 items-center justify-center hover:bg-strong"
             >
               <X className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
             </button>
@@ -147,7 +147,7 @@ export function Navbar({
                 <a
                   href={link.href}
                   onClick={onCloseMenu}
-                  className="flex min-h-[52px] items-center justify-between border-b border-line-subtle text-lg font-medium uppercase hover:bg-accent"
+                  className="flex min-h-[52px] items-center justify-between border-b border-line-subtle text-lg font-medium uppercase hover:bg-strong"
                 >
                   {link.label}
                   <ArrowUpRight className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />

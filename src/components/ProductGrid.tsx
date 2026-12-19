@@ -42,7 +42,7 @@ function ProductPlate({
 
   return (
     <div data-parallax={columnClass ? 'view' : undefined}>
-      <article className={`group flex flex-col ${columnClass}`}>
+      <article className={`group flex flex-col border border-line-subtle bg-strong ${columnClass}`}>
       <div className="relative overflow-hidden bg-strong">
         <button
           type="button"
@@ -77,12 +77,13 @@ function ProductPlate({
         </div>
       </div>
 
-      <div className="mt-[var(--space-2)] flex items-baseline justify-between gap-[var(--space-2)]">
+      <div className="px-[var(--space-3)] pt-[var(--space-2)]">
+      <div className="flex items-baseline justify-between gap-[var(--space-2)]">
         <h3 className="text-sm font-medium tracking-[0.02em] uppercase">
           <button
             type="button"
             onClick={() => onInspect(product, finish)}
-            className="text-left transition-colors duration-instant hover:bg-accent"
+            className="min-h-11 text-left transition-colors duration-instant hover:text-highlight"
           >
             {product.name}
           </button>
@@ -92,11 +93,11 @@ function ProductPlate({
         </span>
       </div>
 
-      <div className="mt-1 flex items-center justify-between gap-[var(--space-2)]">
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-[var(--space-2)] pb-[var(--space-2)]">
         <span className="inline-flex items-center gap-1 text-xs text-muted tabular-nums">
           <Star className="h-2.5 w-2.5 fill-ink text-ink" strokeWidth={1.5} aria-hidden="true" />
           <span className="text-ink">{product.rating.toFixed(1)}</span>
-          ({product.reviews})
+          ({product.reviews} reviews)
         </span>
 
         <FinishPicker
@@ -105,6 +106,7 @@ function ProductPlate({
           value={finish}
           onChange={setFinish}
         />
+      </div>
       </div>
       </article>
     </div>
@@ -133,7 +135,7 @@ export function ProductGrid({ onAdd, onInspect, onOpenSearch }: ProductGridProps
               Objects
             </h2>
 
-            <div role="group" aria-label="Filter objects" className="flex gap-[var(--space-1)]">
+            <div role="group" aria-label="Filter objects" className="flex flex-wrap gap-[var(--space-1)]">
               {FILTERS.map((category) => {
                 const active = category === filter;
                 return (
@@ -142,10 +144,10 @@ export function ProductGrid({ onAdd, onInspect, onOpenSearch }: ProductGridProps
                     type="button"
                     aria-pressed={active}
                     onClick={() => setFilter(category)}
-                    className={`min-h-11 border px-[var(--space-2)] text-xs font-semibold tracking-[0.06em] uppercase transition-colors duration-instant ${
+                    className={`filter-pill min-h-11 border px-[var(--space-2)] text-xs font-semibold tracking-[0.06em] uppercase transition-colors duration-instant ${
                       active
-                        ? 'border-line bg-accent text-ink'
-                        : 'border-line-subtle bg-transparent text-ink hover:border-line hover:bg-strong'
+                        ? 'border-line bg-accent text-inverse'
+                        : 'border-line-subtle bg-transparent text-muted hover:border-line hover:bg-strong'
                     }`}
                   >
                     {category}

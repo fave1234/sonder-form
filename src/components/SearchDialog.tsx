@@ -50,13 +50,13 @@ export function SearchDialog({ open, onClose, onInspect, onAdd }: SearchDialogPr
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search"
-            className="min-h-11 flex-1 bg-transparent text-sm text-ink placeholder:text-muted focus-visible:outline-none focus-visible:shadow-none"
+            className="min-h-11 flex-1 bg-transparent text-sm text-ink placeholder:text-muted"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close search"
-            className="-mr-[var(--space-1)] inline-flex min-h-11 min-w-11 items-center justify-center hover:bg-accent"
+            className="-mr-[var(--space-1)] inline-flex min-h-11 min-w-11 items-center justify-center hover:bg-strong"
           >
             <X className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
           </button>
@@ -71,9 +71,9 @@ export function SearchDialog({ open, onClose, onInspect, onAdd }: SearchDialogPr
                 type="button"
                 aria-pressed={active}
                 onClick={() => setQuery(active ? '' : term)}
-                className={`min-h-11 border px-[var(--space-2)] py-[var(--space-1)] text-xs font-medium uppercase transition-colors duration-instant sm:min-h-8 ${
+                className={`min-h-11 border px-[var(--space-2)] py-[var(--space-1)] text-xs font-medium uppercase transition-colors duration-instant  ${
                   active
-                    ? 'border-line bg-accent'
+                    ? 'border-line bg-accent text-inverse'
                     : 'border-line-subtle bg-strong hover:border-line'
                 }`}
               >
@@ -121,7 +121,7 @@ export function SearchDialog({ open, onClose, onInspect, onAdd }: SearchDialogPr
                       <button
                         type="button"
                         onClick={() => onInspect(product, defaultFinish)}
-                        className="block max-w-full truncate text-left text-sm font-medium uppercase hover:bg-accent"
+                        className="block max-w-full truncate text-left text-sm font-medium uppercase hover:bg-strong"
                       >
                         {product.name}
                       </button>
