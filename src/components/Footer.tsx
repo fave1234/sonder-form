@@ -29,18 +29,18 @@ export function Footer({ onOpenSearch, onOpenAccount }: FooterProps) {
             <div className="md:col-span-3">
               <ul className="space-y-0 text-sm sm:space-y-1">
                 <li>
-                  <a href="#objects" className="inline-flex min-h-11 items-center hover:bg-strong  sm:py-0.5">Objects</a>
+                  <a href="#objects" className="inline-flex min-h-11 items-center hover:bg-accent sm:min-h-0 sm:py-0.5">Objects</a>
                 </li>
                 <li>
-                  <a href="#system" className="inline-flex min-h-11 items-center hover:bg-strong  sm:py-0.5">System</a>
+                  <a href="#system" className="inline-flex min-h-11 items-center hover:bg-accent sm:min-h-0 sm:py-0.5">System</a>
                 </li>
                 <li>
-                  <button type="button" onClick={onOpenSearch} className="inline-flex min-h-11 items-center hover:bg-strong  sm:py-0.5">
+                  <button type="button" onClick={onOpenSearch} className="inline-flex min-h-11 items-center hover:bg-accent sm:min-h-0 sm:py-0.5">
                     All objects
                   </button>
                 </li>
                 <li>
-                  <button type="button" onClick={onOpenAccount} className="inline-flex min-h-11 items-center hover:bg-strong  sm:py-0.5">
+                  <button type="button" onClick={onOpenAccount} className="inline-flex min-h-11 items-center hover:bg-accent sm:min-h-0 sm:py-0.5">
                     Sign in
                   </button>
                 </li>
@@ -50,16 +50,16 @@ export function Footer({ onOpenSearch, onOpenAccount }: FooterProps) {
             <div className="md:col-span-3">
               <ul className="space-y-0 text-sm sm:space-y-1">
                 <li>
-                  <a href="#stories" className="inline-flex min-h-11 items-center hover:bg-strong  sm:py-0.5">Stories</a>
+                  <a href="#stories" className="inline-flex min-h-11 items-center hover:bg-accent sm:min-h-0 sm:py-0.5">Stories</a>
                 </li>
                 <li>
-                  <a href="#craft" className="inline-flex min-h-11 items-center hover:bg-strong  sm:py-0.5">Craft</a>
+                  <a href="#craft" className="inline-flex min-h-11 items-center hover:bg-accent sm:min-h-0 sm:py-0.5">Craft</a>
                 </li>
                 <li>
-                  <a href="#guarantees" className="inline-flex min-h-11 items-center hover:bg-strong  sm:py-0.5">Warranty</a>
+                  <a href="#guarantees" className="inline-flex min-h-11 items-center hover:bg-accent sm:min-h-0 sm:py-0.5">Warranty</a>
                 </li>
                 <li>
-                  <a href="mailto:studio@sonderform.com" className="inline-flex min-h-11 items-center hover:bg-strong  sm:py-0.5">
+                  <a href="mailto:studio@sonderform.com" className="inline-flex min-h-11 items-center hover:bg-accent sm:min-h-0 sm:py-0.5">
                     studio@sonderform.com
                   </a>
                 </li>
@@ -79,7 +79,7 @@ export function Footer({ onOpenSearch, onOpenAccount }: FooterProps) {
                       href={href}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex min-h-11 items-center gap-1 hover:bg-strong  sm:py-0.5"
+                      className="inline-flex min-h-11 items-center gap-1 hover:bg-accent sm:min-h-0 sm:py-0.5"
                     >
                       {label}
                       <ArrowUpRight className="h-3 w-3" strokeWidth={1.6} aria-hidden="true" />
@@ -117,7 +117,7 @@ export function Footer({ onOpenSearch, onOpenAccount }: FooterProps) {
               <p id="newsletter-status" aria-live="polite" className="mt-[var(--space-1)] min-h-[18px] text-xs">
                 {state === 'error' && <span className="font-medium text-error">Invalid email</span>}
                 {state === 'done' && (
-                  <span className="inline-flex items-center gap-1 bg-accent px-[var(--space-1)] font-semibold text-inverse">
+                  <span className="inline-flex items-center gap-1 bg-accent px-[var(--space-1)] font-semibold">
                     <Check className="h-3 w-3" strokeWidth={2.4} aria-hidden="true" />
                     Subscribed
                   </span>
@@ -127,11 +127,22 @@ export function Footer({ onOpenSearch, onOpenAccount }: FooterProps) {
           </div>
         </div>
 
-        <div className="px-[var(--space-3)] pb-[var(--space-4)] lg:pt-[var(--space-7)] lg:pr-[var(--space-7)]">
-          <a href="mailto:studio@sonderform.com" className="link-line">
-            Contact <ArrowUpRight className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
-          </a>
-        </div>
+        {/* Flush top-right accent tile */}
+        <a
+          href="mailto:studio@sonderform.com"
+          className="px-tile-drop group flex min-h-[96px] w-full shrink-0 items-center justify-between bg-accent p-[var(--space-4)] text-ink transition-colors duration-instant hover:bg-ink hover:text-accent lg:h-[164px] lg:w-[164px] lg:flex-col lg:items-stretch"
+        >
+          <span className="order-2 flex justify-end lg:order-1">
+            <ArrowUpRight
+              className="h-9 w-9 transition-transform duration-instant group-hover:translate-x-1 group-hover:-translate-y-1 lg:h-12 lg:w-12"
+              strokeWidth={1.1}
+              aria-hidden="true"
+            />
+          </span>
+          <span className="order-1 text-xs font-semibold tracking-[0.08em] uppercase lg:order-2">
+            Contact
+          </span>
+        </a>
       </div>
 
       <div className="frame mt-[var(--space-6)] text-xs text-muted uppercase tracking-[0.04em]">

@@ -45,7 +45,7 @@ export function CartDrawer({
             type="button"
             onClick={handleClose}
             aria-label="Close bag"
-            className="-mr-[var(--space-1)] inline-flex min-h-11 min-w-11 items-center justify-center hover:bg-strong"
+            className="-mr-[var(--space-1)] inline-flex min-h-11 min-w-11 items-center justify-center hover:bg-accent"
           >
             <X className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
           </button>
@@ -72,7 +72,7 @@ export function CartDrawer({
         <div className="flex-1 overflow-y-auto p-[var(--space-4)]">
           {checkedOut ? (
             <div className="flex h-full flex-col justify-center">
-              <span className="flex h-11 w-11 items-center justify-center border border-line bg-accent text-inverse">
+              <span className="flex h-11 w-11 items-center justify-center border border-line bg-accent">
                 <Check className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
               </span>
               <h3 className="mt-[var(--space-3)] text-lg font-medium uppercase">
@@ -142,7 +142,7 @@ export function CartDrawer({
                             type="button"
                             onClick={() => onStep(item.key, -1)}
                             aria-label={`Decrease ${product.name}`}
-                            className="inline-flex h-11 w-11 items-center justify-center hover:bg-strong"
+                            className="inline-flex h-11 w-11 items-center justify-center hover:bg-accent"
                           >
                             <Minus className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
                           </button>
@@ -153,7 +153,7 @@ export function CartDrawer({
                             type="button"
                             onClick={() => onStep(item.key, 1)}
                             aria-label={`Increase ${product.name}`}
-                            className="inline-flex h-11 w-11 items-center justify-center hover:bg-strong"
+                            className="inline-flex h-11 w-11 items-center justify-center hover:bg-accent"
                           >
                             <Plus className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
                           </button>

@@ -13,7 +13,7 @@ npm run preview  # Serve dist/ locally on 0.0.0.0:4173
 
 ## Structure
 
-- `src/index.css` — All semantic tokens (colors, typography, spacing, motion) and UI primitives; category pills and finish swatches are circular by design. Never place raw hex values in `.ts`/`.tsx` files.
+- `src/index.css` — All semantic tokens (colors, typography, spacing, motion) and flat sharp UI primitives. Never place raw hex values in `.ts`/`.tsx` files.
 - `src/data/catalog.ts` — Single source of truth for products, finishes, system callout pins, stories, press names, and film frames.
 - `src/lib/store.ts` — Pure cart helpers, `localStorage` persistence, currency formatting, and email validation.
 - `src/lib/scroll.ts` — Smooth wheel scrolling (Lenis, native touch untouched) and scroll-linked `--p` / `--page-p` parallax tracking; disabled under `prefers-reduced-motion: reduce` and paused while a `Dialog` is open.

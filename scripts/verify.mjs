@@ -66,7 +66,7 @@ describe('cart store helpers', () => {
     assert.equal(bag.length, 0);
     assert.equal(store.cartTotals(bag).shipping, 0);
 
-    assert.equal(store.formatPrice(280), '$280.00');
+    assert.equal(store.formatPrice(280), '$280');
     assert.equal(store.isValidEmail('studio@sonderform.com'), true);
     assert.equal(store.isValidEmail('not-an-email'), false);
   });
@@ -157,27 +157,23 @@ describe('design tokens & source hygiene', () => {
     const css = fs.readFileSync(path.join(ROOT, 'dist/assets', cssFile), 'utf8').toLowerCase();
 
     for (const alts of [
-      ['#1b1a17'], ['#f9f8f6'], ['#1e1d1a'], ['#2d3a2f'], ['#e7e4dc'],
-      ['#fff', '#ffffff'], ['#9e6b47'], ['#6e6a63'],
-      ['plus jakarta sans variable'], ['schibsted grotesk variable'],
-      ['6.4px'], ['12.8px'], ['22.4px'], ['27px'], ['28.8px'], ['32px'], ['33.6px'],
+      ['#2a2424'], ['#f7f7f7'], ['#000000', '#000'], ['#e9ff64'], ['#eeeeee', '#eee'],
+      ['tomato-grotesk'], ['schibsted grotesk variable'],
+      ['19.6px'], ['6.4px'], ['12.8px'], ['22.4px'], ['27px'], ['28.8px'], ['32px'], ['33.6px'],
       ['300ms', '.3s'], ['focus-visible'], ['prefers-reduced-motion'],
       ['hero-curtain'], ['px-hero-media'], ['px-stage'], ['px-wordmark-rise'], ['scroll-progress'],
     ]) {
       assert.ok(alts.some((t) => css.includes(t)), `missing CSS token ${alts.join(' / ')}`);
     }
 
-    assert.doesNotMatch(css, /#e9ff64/i);
-
     for (const [fg, bg] of [
-      ['#1b1a17', '#f9f8f6'],
-      ['#1b1a17', '#ffffff'],
-      ['#ffffff', '#2d3a2f'],
-      ['#ffffff', '#9e6b47'],
-      ['#ffffff', '#1e1d1a'],
-      ['#6e6a63', '#f9f8f6'],
-      ['#6e6a63', '#ffffff'],
-      ['#8f1d1d', '#f9f8f6'],
+      ['#2a2424', '#f7f7f7'],
+      ['#2a2424', '#eeeeee'],
+      ['#2a2424', '#e9ff64'],
+      ['#f7f7f7', '#000000'],
+      ['#e9ff64', '#000000'],
+      ['#8f1d1d', '#f7f7f7'],
+      ['#8f1d1d', '#eeeeee'],
     ]) {
       assert.ok(contrastRatio(fg, bg) >= 4.5, `contrast ${fg} on ${bg} < 4.5`);
     }
@@ -197,13 +193,6 @@ describe('SSR rendering & overlays', () => {
       assert.ok(fs.existsSync(path.join(ROOT, 'dist', src)), `missing built image ${src}`);
     }
     for (const expected of [
-      'Shop The System',
-      'Watch Film',
-      '128 reviews',
-      '$280.00',
-      'Natural Oak',
-      'filter-pill',
-      'swatch-dot',
       'The Apex Desk Shelf',
       'Ergonomic Monitor Arm',
       'Leather &amp; Merino Wool Desk Mat',

@@ -36,7 +36,7 @@ export function FilmDialog({ open, onClose }: FilmDialogProps) {
           type="button"
           onClick={onClose}
           aria-label="Close film"
-          className="absolute top-[var(--space-2)] right-[var(--space-2)] z-10 inline-flex min-h-11 min-w-11 items-center justify-center border border-line-inverse bg-base text-inverse hover:bg-strong hover:text-ink"
+          className="absolute top-[var(--space-2)] right-[var(--space-2)] z-10 inline-flex min-h-11 min-w-11 items-center justify-center border border-line-inverse bg-base text-inverse hover:bg-accent hover:text-ink"
         >
           <X className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
         </button>

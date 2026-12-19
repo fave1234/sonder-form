@@ -86,6 +86,6 @@ export function saveCart(items: CartItem[]): void {
   }
 }
 
-export const formatPrice = (amount: number) => `$${amount.toFixed(2)}`;
+export const formatPrice = (amount: number) => `$${amount}`;
 
 export const isValidEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());

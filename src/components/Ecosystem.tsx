@@ -40,8 +40,8 @@ export function Ecosystem() {
                     <span
                       className={`flex h-6 w-6 items-center justify-center border text-xs font-semibold tabular-nums transition-colors duration-instant ${
                         active
-                          ? 'border-line bg-accent text-inverse'
-                          : 'border-inverse bg-ink text-inverse group-hover:border-line group-hover:bg-strong group-hover:text-ink'
+                          ? 'border-line bg-accent text-ink'
+                          : 'border-inverse bg-ink text-inverse group-hover:border-line group-hover:bg-accent group-hover:text-ink'
                       }`}
                     >
                       {index + 1}
@@ -50,7 +50,7 @@ export function Ecosystem() {
                     <span
                       className={`pointer-events-none absolute hidden items-center border border-line px-[var(--space-2)] py-[var(--space-1)] text-xs font-semibold tracking-[0.04em] whitespace-nowrap uppercase transition-colors duration-instant lg:inline-flex ${
                         pin.side === 'right' ? 'left-full' : 'right-full'
-                      } ${active ? 'bg-accent text-inverse' : 'bg-canvas text-ink group-hover:bg-strong'}`}
+                      } ${active ? 'bg-accent text-ink' : 'bg-canvas text-ink group-hover:bg-accent'}`}
                     >
                       {pin.label}
                     </span>
@@ -73,7 +73,7 @@ export function Ecosystem() {
                 aria-pressed={active}
                 className={`border-t p-[var(--space-3)] text-left transition-colors duration-instant ${
                   active
-                    ? 'border-compound bg-strong ring-1 ring-accent'
+                    ? 'border-compound bg-strong'
                     : 'border-t-line-subtle bg-transparent hover:border-t-line hover:bg-strong/60'
                 }`}
               >
