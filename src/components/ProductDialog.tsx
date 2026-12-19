@@ -29,7 +29,7 @@ export function ProductDialog({
           type="button"
           onClick={onClose}
           aria-label="Close product details"
-          className="absolute top-[var(--space-2)] right-[var(--space-2)] z-10 inline-flex min-h-11 min-w-11 items-center justify-center border border-line bg-canvas hover:bg-strong"
+          className="absolute top-[var(--space-2)] right-[var(--space-2)] z-10 inline-flex min-h-11 min-w-11 items-center justify-center border border-line bg-canvas hover:bg-accent"
         >
           <X className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
         </button>

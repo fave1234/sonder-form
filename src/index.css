@@ -1,31 +1,29 @@
-@import "@fontsource-variable/plus-jakarta-sans";
 @import "@fontsource-variable/schibsted-grotesk";
 @import "lenis/dist/lenis.css";
 @import "tailwindcss";
 
 /* Single source of truth for DESIGN.md tokens — no raw hex values in TS/TSX. */
 :root {
-  --ink: #1b1a17;
-  --ink-muted: #6e6a63;
-  --ink-inverse: #ffffff;
-  --ink-inverse-muted: rgba(255, 255, 255, 0.85);
+  --ink: #2a2424;
+  --ink-muted: rgba(42, 36, 36, 0.72);
+  --ink-inverse: #f7f7f7;
+  --ink-inverse-muted: rgba(247, 247, 247, 0.8);
   --ink-error: #8f1d1d;
 
-  --surface-canvas: #f9f8f6;
-  --surface-strong: #ffffff;
-  --surface-base: #1e1d1a;
-  --surface-accent: #2d3a2f;
-  --surface-highlight: #9e6b47;
+  --surface-canvas: #f7f7f7;
+  --surface-strong: #eeeeee;
+  --surface-base: #000000;
+  --surface-accent: #e9ff64;
   --surface-error: #f9eaea;
-  --surface-sticky: rgba(249, 248, 246, 0.96);
+  --surface-sticky: rgba(247, 247, 247, 0.94);
 
-  --line: #1b1a17;
-  --line-subtle: #e7e4dc;
-  --line-inverse: rgba(255, 255, 255, 0.3);
-  --border-compound: rgb(45, 58, 47) rgb(45, 58, 47) rgba(0, 0, 0, 0);
+  --line: #2a2424;
+  --line-subtle: rgba(42, 36, 36, 0.22);
+  --line-inverse: rgba(247, 247, 247, 0.26);
+  --border-compound: rgb(42, 36, 36) rgb(42, 36, 36) rgba(0, 0, 0, 0);
 
-  --scrim-edge: rgba(0, 0, 0, 0.7);
-  --scrim-side: rgba(0, 0, 0, 0.55);
+  --scrim-edge: rgba(0, 0, 0, 0.54);
+  --scrim-side: rgba(0, 0, 0, 0.38);
   --backdrop: rgba(42, 36, 36, 0.54);
   --backdrop-dark: rgba(0, 0, 0, 0.72);
 
@@ -33,7 +31,7 @@
   --swatch-oak: #c6ab83;
   --swatch-black: #232220;
 
-  --font-stack: "Plus Jakarta Sans Variable", sans-serif;
+  --font-stack: "Tomato-Grotesk", "Schibsted Grotesk Variable", sans-serif;
 
   --space-1: 6.4px;
   --space-2: 12.8px;
@@ -61,7 +59,6 @@
   --color-strong: var(--surface-strong);
   --color-base: var(--surface-base);
   --color-accent: var(--surface-accent);
-  --color-highlight: var(--surface-highlight);
   --color-error-bg: var(--surface-error);
 
   --color-line: var(--line);
@@ -69,8 +66,8 @@
   --color-line-inverse: var(--line-inverse);
 
   --font-sans: var(--font-stack);
-  --text-xs: 14px;
-  --text-sm: 16px;
+  --text-xs: 10px;
+  --text-sm: 14px;
   --text-md: 18px;
   --text-lg: 24px;
   --text-xl: 48px;
@@ -80,7 +77,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    font: 400 16px / 1.5 var(--font-stack);
+    font: 400 14px / 19.6px var(--font-stack);
     background: var(--surface-canvas);
     color: var(--ink);
     -webkit-font-smoothing: antialiased;
@@ -94,13 +91,9 @@
     overflow-x: clip;
   }
 
-  h1, h2, h3, .wordmark-vertical, .wordmark-footer {
-    font-family: "Schibsted Grotesk Variable", sans-serif;
-  }
-
   ::selection {
     background: var(--surface-accent);
-    color: var(--ink-inverse);
+    color: var(--ink);
   }
 
   :focus-visible {
@@ -111,7 +104,7 @@
 
   .on-dark :focus-visible,
   .on-dark:focus-visible {
-    outline-color: var(--ink-inverse);
+    outline-color: var(--surface-accent);
     box-shadow: 0 0 0 4px var(--surface-base);
   }
 
@@ -141,10 +134,10 @@
   z-index: 100;
   transform: translateY(-200%);
   background: var(--surface-accent);
-  color: var(--ink-inverse);
+  color: var(--ink);
   border: 1px solid var(--line);
   padding: var(--space-2) var(--space-4);
-  font-size: 14px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -165,9 +158,9 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  min-height: 44px;
+  min-height: 32px;
   padding-inline: 2px;
-  font-size: 14px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -182,9 +175,9 @@
 }
 
 .link-line:hover {
-  background: var(--surface-highlight);
-  color: var(--ink-inverse);
-  border-bottom-color: var(--surface-highlight);
+  background: var(--surface-accent);
+  color: var(--ink);
+  border-bottom-color: var(--surface-accent);
 }
 
 .link-line:active {
@@ -200,7 +193,7 @@
   gap: var(--space-1);
   min-height: 44px;
   padding: var(--space-2) var(--space-4);
-  font-size: 14px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -215,18 +208,18 @@
 }
 
 .btn-primary {
-  background: var(--surface-accent);
+  background: var(--ink);
   color: var(--ink-inverse);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--surface-highlight);
-  color: var(--ink-inverse);
+  background: var(--surface-accent);
+  color: var(--ink);
 }
 
 .btn-primary:active:not(:disabled) {
   background: var(--surface-base);
-  color: var(--ink-inverse);
+  color: var(--surface-accent);
 }
 
 .btn-ghost {
@@ -240,7 +233,7 @@
 
 .btn-accent {
   background: var(--surface-accent);
-  color: var(--ink-inverse);
+  color: var(--ink);
 }
 
 .btn-inverse {
@@ -251,7 +244,7 @@
 
 .btn-inverse:hover:not(:disabled) {
   background: var(--surface-accent);
-  color: var(--ink-inverse);
+  color: var(--ink);
   border-color: var(--surface-accent);
 }
 
@@ -262,7 +255,7 @@
   border-bottom: 1px solid var(--line);
   background: transparent;
   padding: var(--space-1) 0;
-  font-size: 16px;
+  font-size: 14px;
   color: var(--ink);
 }
 
@@ -303,12 +296,18 @@
 }
 
 .wordmark-footer {
-  font-size: clamp(36px, 6vw, 80px);
+  font-size: clamp(38px, 14.4vw, 256px);
   font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  color: var(--ink);
+  line-height: 0.78;
+  letter-spacing: -0.055em;
+  color: var(--surface-base);
   user-select: none;
+}
+
+@media (min-width: 1024px) {
+  .wordmark-footer {
+    font-size: clamp(140px, 15.6vw, 272px);
+  }
 }
 
 .backdrop {
@@ -383,7 +382,8 @@
 
   .px-hero-copy {
     transform: translate3d(0, calc(var(--p, 0) * -48px), 0);
-    will-change: transform;
+    opacity: calc(1 - var(--p, 0) * 0.5);
+    will-change: transform, opacity;
   }
 
   .px-hero-wordmark {
@@ -470,6 +470,3 @@
   *, *::before, *::after { transition-duration: 0.01ms !important; }
   .animate-ken-burns { animation: none; }
 }
-
-/* Explicitly requested circular finish swatches and category pills. */
-.swatch-dot, .filter-pill { border-radius: 999px; }
