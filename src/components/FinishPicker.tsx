@@ -30,7 +30,7 @@ export function FinishPicker({
               onClick={() => onChange(id)}
               className={`inline-flex min-h-11 items-center gap-[var(--space-1)] border px-[var(--space-2)] text-xs font-semibold tracking-[0.04em] uppercase transition-colors duration-instant ${
                 active
-                  ? 'border-line bg-accent text-ink'
+                  ? 'border-line bg-accent text-inverse'
                   : 'border-line-subtle bg-strong text-ink hover:border-line'
               }`}
             >
@@ -61,12 +61,12 @@ export function FinishPicker({
             aria-label={name}
             title={name}
             onClick={() => onChange(id)}
-            className="flex h-11 w-11 items-center justify-center sm:h-8 sm:w-7"
+            className="flex h-11 w-11 items-center justify-center "
           >
             <span
               aria-hidden="true"
               style={{ backgroundColor: token }}
-              className={`h-3.5 w-3.5 transition-transform duration-instant ${
+              className={`swatch-dot h-4 w-4 transition-transform duration-instant ${
                 active
                   ? 'scale-110 ring-1 ring-line ring-offset-2 ring-offset-canvas'
                   : 'border border-line-subtle hover:scale-110'

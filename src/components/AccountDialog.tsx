@@ -34,14 +34,14 @@ export function AccountDialog({ open, onClose }: AccountDialogProps) {
           type="button"
           onClick={handleClose}
           aria-label="Close sign in"
-          className="absolute top-[var(--space-2)] right-[var(--space-2)] inline-flex min-h-11 min-w-11 items-center justify-center hover:bg-accent"
+          className="absolute top-[var(--space-2)] right-[var(--space-2)] inline-flex min-h-11 min-w-11 items-center justify-center hover:bg-strong"
         >
           <X className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
         </button>
 
         {state === 'sent' ? (
           <div>
-            <span className="flex h-11 w-11 items-center justify-center border border-line bg-accent">
+            <span className="flex h-11 w-11 items-center justify-center border border-line bg-accent text-inverse">
               <Check className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
             </span>
             <h2 className="mt-[var(--space-3)] text-lg font-medium uppercase">Link prepared</h2>

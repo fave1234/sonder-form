@@ -32,6 +32,7 @@ export function Hero({ onOpenFilm }: { onOpenFilm: () => void }) {
 
       <div className="absolute inset-0 z-10">
         <div className="frame px-hero-copy flex h-full flex-col justify-between py-[var(--space-4)] sm:py-[var(--space-7)]">
+          <div>
           <h1 className="hero-headline max-w-[70%] pr-[var(--space-2)] leading-[0.98] font-medium tracking-[-0.025em] text-inverse uppercase">
             Modular
             <br />
@@ -39,10 +40,12 @@ export function Hero({ onOpenFilm }: { onOpenFilm: () => void }) {
             <br />
             systems.
           </h1>
+          <p className="mt-[var(--space-2)] max-w-[70%] text-sm font-medium text-inverse">A modular workspace, made to last.</p>
+          </div>
 
-          <div className="flex items-center gap-[var(--space-4)] text-inverse">
-            <a href="#objects" className="link-line">
-              Shop
+          <div className="flex flex-wrap items-center gap-[var(--space-2)] text-inverse">
+            <a href="#objects" className="btn btn-primary">
+              Shop The System
               <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
             </a>
             <button
@@ -52,7 +55,7 @@ export function Hero({ onOpenFilm }: { onOpenFilm: () => void }) {
               className="link-line"
             >
               <Play className="h-3 w-3 fill-current" strokeWidth={1.5} aria-hidden="true" />
-              Film
+              Watch Film
             </button>
           </div>
         </div>
@@ -213,7 +216,7 @@ export function Materials({ onOpenSearch }: { onOpenSearch: () => void }) {
                   <dt className="text-xs font-medium tracking-[0.04em] text-inverse-muted uppercase">
                     {stat.label}
                   </dt>
-                  <dd className="mt-1 text-md font-medium text-accent">{stat.value}</dd>
+                  <dd className="mt-1 inline-flex bg-strong px-[var(--space-1)] text-md font-semibold text-highlight">{stat.value}</dd>
                 </div>
               ))}
             </dl>

@@ -2,7 +2,7 @@ export type FinishId = 'walnut' | 'oak' | 'matte-black';
 
 export const FINISHES: Record<FinishId, { label: string; token: string }> = {
   walnut: { label: 'Walnut', token: 'var(--swatch-walnut)' },
-  oak: { label: 'Oak', token: 'var(--swatch-oak)' },
+  oak: { label: 'Natural Oak', token: 'var(--swatch-oak)' },
   'matte-black': { label: 'Matte Black', token: 'var(--swatch-black)' },
 };
 
