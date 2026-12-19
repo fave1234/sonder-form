@@ -32,7 +32,7 @@ export function Hero({ onOpenFilm }: { onOpenFilm: () => void }) {
 
       <div className="absolute inset-0 z-10">
         <div className="frame px-hero-copy flex h-full flex-col justify-between py-[var(--space-4)] sm:py-[var(--space-7)]">
-          <h1 className="max-w-[400px] pr-[var(--band-sm)] text-[36px] leading-[0.98] font-medium tracking-[-0.025em] text-inverse uppercase sm:text-xl">
+          <h1 className="hero-headline max-w-[70%] pr-[var(--space-2)] leading-[0.98] font-medium tracking-[-0.025em] text-inverse uppercase">
             Modular
             <br />
             desk
