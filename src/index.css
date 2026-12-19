@@ -280,10 +280,14 @@
     linear-gradient(90deg, var(--scrim-side) 0%, transparent 32%, transparent 74%, var(--scrim-side) 100%);
 }
 
+.hero-headline {
+  font-size: clamp(36px, 5.2vw, 80px);
+}
+
 .wordmark-vertical {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
-  font-size: clamp(44px, 7.2vw, 118px);
+  font-size: clamp(50px, 9vw, min(150px, 20svh));
   font-weight: 600;
   line-height: 0.78;
   letter-spacing: -0.045em;
@@ -397,15 +401,16 @@
     transform: translate3d(0, calc(var(--p, 0) * 4.5%), 0);
   }
 
+  /* Extra overscan keeps the stronger materials glide covered at both extremes. */
   .px-frame-lg {
-    inset: -10% 0;
-    height: 120%;
-    transform: translate3d(0, calc(var(--p, 0) * 7.5%), 0);
+    inset: -25% 0;
+    height: 150%;
+    transform: translate3d(0, calc(var(--p, 0) * 15%), 0);
     will-change: transform;
   }
 
   .px-wordmark-rise {
-    transform: translate3d(0, calc((1 - var(--p, 1)) * 42%), 0);
+    transform: translate3d(0, calc((1 - var(--p, 1)) * 80%), 0);
     will-change: transform;
   }
 }
@@ -448,11 +453,15 @@
   }
 
   .px-copy {
-    transform: translate3d(0, calc(var(--p, 0) * -22px), 0);
+    transform: translate3d(0, calc(var(--p, 0) * -48px), 0);
   }
 
   .px-tile-drop {
-    transform: translate3d(0, calc((1 - var(--p, 1)) * -28px), 0);
+    transform: translate3d(0, calc((1 - var(--p, 1)) * -80px), 0);
+  }
+
+  .px-tile-drop:focus-visible {
+    transform: none;
   }
 }
 
